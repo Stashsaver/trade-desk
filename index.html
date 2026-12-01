@@ -1,0 +1,231 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Desk">
+<meta name="robots" content="noindex">
+<title>Trade Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: live chart fills the top; tool panels in tabs underneath (side-by-side on wide screens). */
+:root { --bg:#000; --panel:#07080a; --panel-2:#0e1013; --line:#1a1d22; --fg:#f2f4f7; --muted:#8a93a3; --acc:#5eead4; --acc-ink:#032019; --gold:#f5c86b; --up:#34d399; --down:#f87171; --warn:#fbbf24;
+  --font:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace; color-scheme:dark; }
+*{box-sizing:border-box} [hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+.wrap{display:grid;gap:12px;padding:12px max(12px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));padding-top:calc(12px + env(safe-area-inset-top))}
+@media(min-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 380px;height:100vh;align-items:stretch}.side{overflow-y:auto}}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}.brand i{width:12px;height:12px;border-radius:3px;background:var(--acc);box-shadow:0 0 14px var(--acc)}
+.syms{display:flex;gap:6px;flex-wrap:wrap}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600}
+button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;height:62vh;min-height:420px}
+@media(min-width:1100px){.main{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-height:0}.chart{height:auto}}
+#tv{width:100%;height:100%}
+.side{display:grid;gap:12px;align-content:start}
+.tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px}
+.tabs button{flex:1;border:0;background:none;color:var(--muted);padding:9px 4px}
+.tabs button[aria-selected="true"]{background:var(--panel-2);color:var(--fg);box-shadow:inset 0 -2px 0 var(--acc)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
+h2{margin:0;font-size:1rem}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{display:grid;gap:4px;font-size:.8rem;color:var(--muted)}
+input,select,textarea{background:#030405;border:1px solid var(--line);border-radius:10px;padding:10px 11px;width:100%;min-width:0}
+.big{font:700 2rem/1 var(--mono);color:var(--acc);letter-spacing:-.03em}
+.muted{color:var(--muted);font-size:.85rem}.num{font-variant-numeric:tabular-nums}
+.bar{height:10px;border-radius:99px;background:var(--panel-2);overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .4s}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sess{display:grid;gap:8px}.sess div{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;background:#3b414b}.dot.on{background:var(--up);box-shadow:0 0 10px var(--up)}
+.list{display:grid;gap:8px}.trade{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line)}
+.trade small{color:var(--muted);display:block}.up{color:var(--up)}.down{color:var(--down)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats div{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:2px}.stats b{font:700 1.1rem var(--mono)}
+.note{font-size:.78rem;color:var(--muted)}
+</style></head><body>
+<div class="wrap">
+  <div class="main">
+    <header>
+      <div class="brand"><i aria-hidden="true"></i>Trade Desk</div>
+      <div class="syms" id="syms"></div>
+    </header>
+    <div class="chart"><div id="tv"></div></div>
+  </div>
+
+  <aside class="side">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="risk">🎯 Lots</button>
+      <button role="tab" aria-selected="false" data-tab="prop">🛡️ Rules</button>
+      <button role="tab" aria-selected="false" data-tab="journal">📓 Journal</button>
+      <button role="tab" aria-selected="false" data-tab="sessions">🕐 Sessions</button>
+    </div>
+
+    <section class="card" id="tab-risk">
+      <h2>Lot size calculator</h2>
+      <div class="grid2">
+        <label>Account balance ($)<input id="r-bal" type="number" inputmode="decimal" value="10000"></label>
+        <label>Risk per trade (%)<input id="r-risk" type="number" inputmode="decimal" step="0.1" value="1"></label>
+        <label>Instrument<select id="r-inst"></select></label>
+        <label>Stop loss (<span id="r-unit">pips</span>)<input id="r-stop" type="number" inputmode="decimal" step="0.1" value="20"></label>
+      </div>
+      <div class="row"><div><div class="muted">Position size</div><div class="big num" id="r-lots">0.50 lots</div></div><div style="text-align:right"><div class="muted">You risk</div><div class="num" style="font:700 1.2rem var(--mono)" id="r-usd">$100</div></div></div>
+      <label>Take profit (R multiple)<input id="r-rr" type="number" inputmode="decimal" step="0.5" value="2"></label>
+      <div class="muted num" id="r-tp"></div>
+      <p class="note">Pip values are typical for a USD account. Check your broker's contract size for indices, because some brokers use different values.</p>
+    </section>
+
+    <section class="card" id="tab-prop" hidden>
+      <h2>Prop firm rules</h2>
+      <div class="grid2">
+        <label>Start balance ($)<input id="p-start" type="number" inputmode="decimal" value="10000"></label>
+        <label>Current balance ($)<input id="p-now" type="number" inputmode="decimal" value="10000"></label>
+        <label>Balance at start of today ($)<input id="p-day" type="number" inputmode="decimal" value="10000"></label>
+        <label>Profit target (%)<input id="p-target" type="number" inputmode="decimal" value="8"></label>
+        <label>Max daily loss (%)<input id="p-dll" type="number" inputmode="decimal" value="5"></label>
+        <label>Max total loss (%)<input id="p-mll" type="number" inputmode="decimal" value="10"></label>
+      </div>
+      <div><div class="row"><span>🎯 Profit target</span><span class="num muted" id="p-t-txt"></span></div><div class="bar"><i id="p-t-bar" style="background:var(--up)"></i></div></div>
+      <div><div class="row"><span>📉 Daily loss used</span><span class="num muted" id="p-d-txt"></span></div><div class="bar"><i id="p-d-bar"></i></div></div>
+      <div><div class="row"><span>🧱 Max loss used</span><span class="num muted" id="p-m-txt"></span></div><div class="bar"><i id="p-m-bar"></i></div></div>
+      <p class="note" id="p-msg"></p>
+    </section>
+
+    <section class="card" id="tab-journal" hidden>
+      <h2>Trading journal</h2>
+      <div class="stats"><div><span class="muted">Trades</span><b id="j-n">0</b></div><div><span class="muted">Win rate</span><b id="j-wr">0%</b></div><div><span class="muted">Total</span><b id="j-tot">$0</b></div></div>
+      <form id="j-form" class="grid2">
+        <label>Symbol<input id="j-sym" value="XAUUSD" maxlength="12"></label>
+        <label>Direction<select id="j-dir"><option>Buy</option><option>Sell</option></select></label>
+        <label>Result ($, minus for loss)<input id="j-res" type="number" inputmode="decimal" step="0.01" required placeholder="e.g. 120 or -50"></label>
+        <label>Date<input id="j-date" type="date"></label>
+        <label style="grid-column:1/-1">Notes (setup, feelings, mistakes)<input id="j-note" maxlength="140" placeholder="e.g. London breakout, followed my plan"></label>
+        <button type="submit" class="primary" style="grid-column:1/-1">Add trade</button>
+      </form>
+      <div class="list" id="j-list"></div>
+      <p class="note">Your journal is saved on this device only.</p>
+    </section>
+
+    <section class="card" id="tab-sessions" hidden>
+      <h2>Market sessions <span class="muted" id="s-now"></span></h2>
+      <div class="sess" id="sess"></div>
+      <p class="note">Times shown in your local time. London + New York overlap is usually the busiest part of the day.</p>
+    </section>
+  </aside>
+</div>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var get = function (k, d) { try { var v = localStorage.getItem("desk-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+  var put = function (k, v) { try { localStorage.setItem("desk-" + k, JSON.stringify(v)); } catch (e) {} };
+  var usd = function (n) { return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); };
+
+  // ---------- live chart (official TradingView widget: all tools, indicators, drawings) ----------
+  var SYMS = [["XAUUSD", "OANDA:XAUUSD"], ["EURUSD", "OANDA:EURUSD"], ["GBPUSD", "OANDA:GBPUSD"], ["USDJPY", "OANDA:USDJPY"], ["NAS100", "OANDA:NAS100USD"], ["US30", "OANDA:US30USD"], ["BTCUSD", "BITSTAMP:BTCUSD"]];
+  var cur = get("sym", "OANDA:XAUUSD");
+  function chart() {
+    $("tv").textContent = "";
+    if (!window.TradingView) { $("tv").textContent = "Chart couldn't load. Check your internet and reload."; return; }
+    new TradingView.widget({ container_id: "tv", autosize: true, symbol: cur, interval: get("tf", "15"), timezone: "Europe/Berlin", theme: "dark", style: "1", locale: "en",
+      toolbar_bg: "#07080a", enable_publishing: false, allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true, details: true, calendar: true, save_image: true, backgroundColor: "#07080a", gridColor: "rgba(255,255,255,0.04)" });
+  }
+  SYMS.forEach(function (s) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = s[0]; b.setAttribute("aria-pressed", s[1] === cur ? "true" : "false");
+    b.addEventListener("click", function () { cur = s[1]; put("sym", cur); document.querySelectorAll("#syms button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); chart(); var inst = INST.filter(function (i) { return i[0] === s[0]; })[0]; if (inst) { $("r-inst").value = inst[0]; calc(); } });
+    $("syms").appendChild(b);
+  });
+  chart();
+
+  // ---------- tabs ----------
+  document.querySelectorAll(".tabs button").forEach(function (t) {
+    t.addEventListener("click", function () {
+      document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
+      ["risk", "prop", "journal", "sessions"].forEach(function (n) { $("tab-" + n).hidden = n !== t.dataset.tab; });
+      put("tab", t.dataset.tab);
+    });
+  });
+  var lastTab = get("tab", "risk"); var tb = document.querySelector('.tabs button[data-tab="' + lastTab + '"]'); if (tb) tb.click();
+
+  // ---------- lot size calculator ----------
+  // [name, unit label, size of 1 unit in price, $ value of 1.00 price move for 1 lot]
+  var INST = [["XAUUSD", "pips (0.10)", 0.1, 100], ["EURUSD", "pips", 0.0001, 100000], ["GBPUSD", "pips", 0.0001, 100000], ["AUDUSD", "pips", 0.0001, 100000], ["USDJPY", "pips", 0.01, 100000 / 150], ["NAS100", "points", 1, 1], ["US30", "points", 1, 1], ["BTCUSD", "dollars", 1, 1]];
+  INST.forEach(function (i) { var o = document.createElement("option"); o.textContent = i[0]; o.value = i[0]; $("r-inst").appendChild(o); });
+  var saved = get("risk", null); if (saved) { $("r-bal").value = saved.bal; $("r-risk").value = saved.risk; $("r-inst").value = saved.inst; $("r-stop").value = saved.stop; $("r-rr").value = saved.rr; }
+  function calc() {
+    var i = INST.filter(function (x) { return x[0] === $("r-inst").value; })[0] || INST[0];
+    var bal = +$("r-bal").value || 0, risk = +$("r-risk").value || 0, stop = +$("r-stop").value || 0, rr = +$("r-rr").value || 0;
+    var riskUsd = bal * risk / 100, perLot = stop * i[2] * i[3], lots = perLot > 0 ? riskUsd / perLot : 0;
+    $("r-unit").textContent = i[1];
+    $("r-lots").textContent = (Math.floor(lots * 100) / 100).toFixed(2) + " lots";
+    $("r-usd").textContent = usd(Math.round(riskUsd * 100) / 100);
+    $("r-tp").textContent = rr > 0 ? "Take profit at " + (stop * rr).toFixed(1) + " " + i[1] + " → about " + usd(Math.round(riskUsd * rr)) + " if it hits." : "";
+    put("risk", { bal: $("r-bal").value, risk: $("r-risk").value, inst: $("r-inst").value, stop: $("r-stop").value, rr: $("r-rr").value });
+  }
+  ["r-bal", "r-risk", "r-inst", "r-stop", "r-rr"].forEach(function (id) { $(id).addEventListener("input", calc); });
+  calc();
+
+  // ---------- prop firm rules ----------
+  var P = ["p-start", "p-now", "p-day", "p-target", "p-dll", "p-mll"], pv = get("prop", null);
+  if (pv) P.forEach(function (id) { if (pv[id] != null) $(id).value = pv[id]; });
+  function bar(el, pct, warnAt) { el.style.width = Math.max(0, Math.min(100, pct)) + "%"; el.style.background = pct >= 100 ? "var(--down)" : pct >= warnAt ? "var(--warn)" : "var(--acc)"; }
+  function prop() {
+    var s = +$("p-start").value || 0, n = +$("p-now").value || 0, d = +$("p-day").value || 0;
+    var tgt = s * (+$("p-target").value || 0) / 100, dll = s * (+$("p-dll").value || 0) / 100, mll = s * (+$("p-mll").value || 0) / 100;
+    var profit = n - s, dayLoss = Math.max(0, d - n), totalLoss = Math.max(0, s - n);
+    var tp = tgt ? profit / tgt * 100 : 0, dp = dll ? dayLoss / dll * 100 : 0, mp = mll ? totalLoss / mll * 100 : 0;
+    $("p-t-bar").style.width = Math.max(0, Math.min(100, tp)) + "%"; $("p-t-txt").textContent = usd(Math.round(profit)) + " of " + usd(Math.round(tgt));
+    bar($("p-d-bar"), dp, 60); $("p-d-txt").textContent = usd(Math.round(dayLoss)) + " of " + usd(Math.round(dll));
+    bar($("p-m-bar"), mp, 60); $("p-m-txt").textContent = usd(Math.round(totalLoss)) + " of " + usd(Math.round(mll));
+    var msg = tp >= 100 ? "🎉 Profit target reached." : dp >= 100 || mp >= 100 ? "🛑 A loss limit is reached. Stop trading on this account." : dp >= 60 ? "⚠️ You've used " + Math.round(dp) + "% of today's loss limit. You can still lose " + usd(Math.round(dll - dayLoss)) + " today." : "You can still lose " + usd(Math.round(dll - dayLoss)) + " today and " + usd(Math.round(mll - totalLoss)) + " in total.";
+    $("p-msg").textContent = msg;
+    var o = {}; P.forEach(function (id) { o[id] = $(id).value; }); put("prop", o);
+  }
+  P.forEach(function (id) { $(id).addEventListener("input", prop); }); prop();
+
+  // ---------- journal ----------
+  var trades = get("trades", []);
+  $("j-date").value = new Date().toISOString().slice(0, 10);
+  function journal() {
+    var list = $("j-list"); list.textContent = "";
+    var wins = trades.filter(function (t) { return t.res > 0; }).length, tot = trades.reduce(function (a, t) { return a + t.res; }, 0);
+    $("j-n").textContent = trades.length; $("j-wr").textContent = trades.length ? Math.round(wins / trades.length * 100) + "%" : "0%";
+    $("j-tot").textContent = usd(Math.round(tot * 100) / 100); $("j-tot").className = tot >= 0 ? "up" : "down";
+    if (!trades.length) { var e = document.createElement("p"); e.className = "muted"; e.textContent = "No trades yet. Add your first one above."; list.appendChild(e); }
+    trades.slice().reverse().forEach(function (t) {
+      var r = document.createElement("div"); r.className = "trade";
+      var a = document.createElement("div"); a.textContent = t.sym + " · " + t.dir; var sm = document.createElement("small"); sm.textContent = t.date + (t.note ? " · " + t.note : ""); a.appendChild(sm);
+      var v = document.createElement("b"); v.className = "num " + (t.res >= 0 ? "up" : "down"); v.textContent = usd(t.res);
+      var x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "Delete trade");
+      x.addEventListener("click", function () { trades = trades.filter(function (y) { return y.id !== t.id; }); put("trades", trades); journal(); });
+      r.appendChild(a); r.appendChild(v); r.appendChild(x); list.appendChild(r);
+    });
+  }
+  $("j-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var res = parseFloat($("j-res").value); if (isNaN(res)) return;
+    trades.push({ id: Date.now(), sym: $("j-sym").value.trim().toUpperCase() || "—", dir: $("j-dir").value, res: res, date: $("j-date").value, note: $("j-note").value.trim() });
+    put("trades", trades); $("j-res").value = ""; $("j-note").value = ""; journal();
+  });
+  journal();
+
+  // ---------- sessions (UTC hours, shown in local time) ----------
+  var SES = [["🌏 Sydney", 22, 7], ["🗼 Tokyo", 0, 9], ["🇬🇧 London", 8, 17], ["🗽 New York", 13, 22]];
+  function sessions() {
+    var now = new Date(), h = now.getUTCHours() + now.getUTCMinutes() / 60, box = $("sess"); box.textContent = "";
+    $("s-now").textContent = "· " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    SES.forEach(function (s) {
+      var open = s[1] < s[2] ? h >= s[1] && h < s[2] : h >= s[1] || h < s[2];
+      var loc = function (u) { var d = new Date(); d.setUTCHours(u, 0, 0, 0); return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
+      var r = document.createElement("div");
+      var n = document.createElement("b"); n.textContent = s[0];
+      var tm = document.createElement("span"); tm.className = "muted num"; tm.textContent = loc(s[1]) + " – " + loc(s[2]);
+      var st = document.createElement("span"); var dt = document.createElement("span"); dt.className = "dot" + (open ? " on" : ""); st.appendChild(dt); st.appendChild(document.createTextNode(open ? "Open" : "Closed"));
+      r.appendChild(n); r.appendChild(tm); r.appendChild(st); box.appendChild(r);
+    });
+  }
+  sessions(); setInterval(sessions, 30000);
+})();
+</script>
+</body></html>
