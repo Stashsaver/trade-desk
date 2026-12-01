@@ -129,14 +129,29 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       <form id="a-form" class="grid2">
         <label>Symbol<select id="a-sym"></select></label>
         <label>Live price<input id="a-now" readonly class="num" value="…"></label>
-        <label>Alarm when price is<select id="a-cond"><option value="above">Above or at</option><option value="below">Below or at</option></select></label>
-        <label>Price<input id="a-price" type="number" inputmode="decimal" step="any" required></label>
+        <label style="grid-column:1/-1">Alarm type<select id="a-type">
+          <optgroup label="Price"><option value="crossUp">Crosses up through a price</option><option value="crossDown">Crosses down through a price</option><option value="cross">Crosses a price (either way)</option><option value="above">Is above a price</option><option value="below">Is below a price</option></optgroup>
+          <optgroup label="Channel"><option value="enter">Enters a price zone</option><option value="exit">Leaves a price zone</option></optgroup>
+          <optgroup label="Movement"><option value="pctUp">Rises by %</option><option value="pctDown">Falls by %</option></optgroup>
+          <optgroup label="Indicators"><option value="rsiAbove">RSI goes above</option><option value="rsiBelow">RSI goes below</option><option value="emaUp">EMA cross up (bullish)</option><option value="emaDown">EMA cross down (bearish)</option></optgroup>
+        </select></label>
+        <label data-f="price">Price<input id="a-price" type="number" inputmode="decimal" step="any"></label>
+        <label data-f="price2">Second price (zone)<input id="a-price2" type="number" inputmode="decimal" step="any"></label>
+        <label data-f="pct">Percent<input id="a-pct" type="number" inputmode="decimal" step="any" value="0.5"></label>
+        <label data-f="tf">Timeframe<select id="a-tf"><option value="1m">1m</option><option value="5m">5m</option><option value="15m" selected>15m</option><option value="30m">30m</option><option value="1h">1H</option><option value="4h">4H</option><option value="1d">1D</option></select></label>
+        <label data-f="rsi">RSI level<input id="a-rsi" type="number" inputmode="decimal" value="70"></label>
+        <label data-f="rsilen">RSI length<input id="a-rsilen" type="number" inputmode="numeric" value="14"></label>
+        <label data-f="ema">Fast EMA<input id="a-fast" type="number" inputmode="numeric" value="9"></label>
+        <label data-f="ema">Slow EMA<input id="a-slow" type="number" inputmode="numeric" value="21"></label>
+        <label>Repeat<select id="a-rep"><option value="once">Once</option><option value="every">Every time (5 min pause)</option></select></label>
+        <label>Expires<select id="a-exp"><option value="0">Never</option><option value="1">In 1 hour</option><option value="24">In 1 day</option><option value="168">In 1 week</option></select></label>
         <label style="grid-column:1/-1">Note (optional)<input id="a-note" maxlength="60" placeholder="e.g. London high, check for entry"></label>
+        <p class="note" id="a-hint" style="grid-column:1/-1;margin:0"></p>
         <button type="submit" class="primary" style="grid-column:1/-1">🔔 Set alarm</button>
       </form>
       <div class="list" id="a-list"></div>
       <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" id="a-notify">📲 Allow notifications</button><button type="button" id="a-test">🔊 Test sound</button></div>
-      <p class="note">Alarms ring while PipDesk is open (keep the screen on, or keep it open in a tab on your computer). Gold, silver and crypto are near-live. Forex uses a free price feed that updates about every 30–60 seconds and can be a few pips off your broker's price.</p>
+      <p class="note">Unlimited alarms, free. They ring while PipDesk is open (keep the screen on, or keep a tab open on your computer). Gold, silver and crypto prices are near-live; forex updates about every 30–60 seconds and can be a few pips off your broker. Indicator alarms use live candles: gold via PAXG (follows gold, a few dollars off spot), EURUSD via EUR/USDT, BTC and ETH from Binance.</p>
     </section>
 
     <section class="card" id="tab-sessions" hidden>
@@ -289,28 +304,50 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     });
   }
   sessions(); setInterval(sessions, 30000);
-  // ---------- price alarms ----------
+  // ---------- alarms (price, cross, channel, % move, RSI, EMA cross) ----------
   var FEEDS = {
-    XAUUSD: { src: "gold", k: "XAU", dp: 2 }, XAGUSD: { src: "gold", k: "XAG", dp: 3 },
-    BTCUSD: { src: "bin", k: "BTCUSDT", dp: 1 }, ETHUSD: { src: "bin", k: "ETHUSDT", dp: 2 },
-    EURUSD: { src: "fx", k: "EUR", inv: true, dp: 5 }, GBPUSD: { src: "fx", k: "GBP", inv: true, dp: 5 }, AUDUSD: { src: "fx", k: "AUD", inv: true, dp: 5 }, NZDUSD: { src: "fx", k: "NZD", inv: true, dp: 5 },
-    USDJPY: { src: "fx", k: "JPY", dp: 3 }, USDCHF: { src: "fx", k: "CHF", dp: 5 }, USDCAD: { src: "fx", k: "CAD", dp: 5 }
+    XAUUSD: { src: "gold", k: "XAU", dp: 2, kl: "PAXGUSDT" }, XAGUSD: { src: "gold", k: "XAG", dp: 3 },
+    BTCUSD: { src: "bin", k: "BTCUSDT", dp: 1, kl: "BTCUSDT" }, ETHUSD: { src: "bin", k: "ETHUSDT", dp: 2, kl: "ETHUSDT" },
+    EURUSD: { src: "fx", k: "EUR", inv: true, dp: 5, kl: "EURUSDT" }, GBPUSD: { src: "fx", k: "GBP", inv: true, dp: 5 }, AUDUSD: { src: "fx", k: "AUD", inv: true, dp: 5 }, NZDUSD: { src: "fx", k: "NZD", inv: true, dp: 5 },
+    USDJPY: { src: "fx", k: "JPY", dp: 3 }, USDCHF: { src: "fx", k: "CHF", dp: 5 }, USDCAD: { src: "fx", k: "CAD", dp: 5 },
+    GBPJPY: { src: "x", a: "GBPUSD", b: "USDJPY", dp: 3 }, EURJPY: { src: "x", a: "EURUSD", b: "USDJPY", dp: 3 }, EURGBP: { src: "xd", a: "EURUSD", b: "GBPUSD", dp: 5 }
   };
-  var prices = {}, alerts = get("alerts", []), fxAt = 0;
+  var IND = { rsiAbove: 1, rsiBelow: 1, emaUp: 1, emaDown: 1 };
+  var FIELDS = { above: ["price"], below: ["price"], crossUp: ["price"], crossDown: ["price"], cross: ["price"], enter: ["price", "price2"], exit: ["price", "price2"], pctUp: ["pct"], pctDown: ["pct"], rsiAbove: ["tf", "rsi", "rsilen"], rsiBelow: ["tf", "rsi", "rsilen"], emaUp: ["tf", "ema"], emaDown: ["tf", "ema"] };
+  var prices = {}, prevPrices = {}, alerts = get("alerts", []), fxAt = 0, ind = {};
+  alerts.forEach(function (a) { if (!a.type) a.type = a.cond === "below" ? "below" : "above"; });
   Object.keys(FEEDS).forEach(function (s) { var o = document.createElement("option"); o.value = o.textContent = s; $("a-sym").appendChild(o); });
   $("a-sym").value = get("asym", "XAUUSD");
-  function fmtP(s, v) { return v == null ? "…" : Number(v).toFixed(FEEDS[s].dp); }
+  function fmtP(s, v) { return v == null || isNaN(v) ? "…" : Number(v).toFixed(FEEDS[s].dp); }
   function fetchJSON(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  function formFields() {
+    var ty = $("a-type").value, f = FIELDS[ty] || [], s = $("a-sym").value, indOk = !!FEEDS[s].kl;
+    document.querySelectorAll("#a-form [data-f]").forEach(function (l) { l.hidden = f.indexOf(l.getAttribute("data-f")) < 0; });
+    var h = "";
+    if (IND[ty] && !indOk) h = "⚠️ Indicator alarms work for XAUUSD, EURUSD, BTCUSD and ETHUSD.";
+    else if (ty === "rsiAbove") h = "Rings when RSI closes above the level on a finished candle (70 = overbought).";
+    else if (ty === "rsiBelow") h = "Rings when RSI closes below the level on a finished candle (30 = oversold).";
+    else if (ty === "emaUp" || ty === "emaDown") h = "Rings when the fast EMA crosses the slow EMA on a finished candle.";
+    else if (ty === "pctUp" || ty === "pctDown") h = "Measured from the price when you set the alarm.";
+    else if (ty === "enter" || ty === "exit") h = "Enter the two prices of the zone (any order).";
+    else if (ty === "cross" || ty === "crossUp" || ty === "crossDown") h = "Crossing alarms only ring when the price actually moves through your level.";
+    $("a-hint").textContent = h;
+    if (ty === "rsiBelow" && $("a-rsi").value === "70") $("a-rsi").value = "30";
+    if (ty === "rsiAbove" && $("a-rsi").value === "30") $("a-rsi").value = "70";
+  }
+  $("a-type").addEventListener("change", formFields);
+  // live prices
   function poll() {
     var jobs = [], now = Date.now();
-    var golds = Object.keys(FEEDS).filter(function (s) { return FEEDS[s].src === "gold"; });
-    golds.forEach(function (s) { jobs.push(fetchJSON("https://api.gold-api.com/price/" + FEEDS[s].k).then(function (j) { prices[s] = j.price; })); });
+    Object.keys(FEEDS).filter(function (s) { return FEEDS[s].src === "gold"; }).forEach(function (s) { jobs.push(fetchJSON("https://api.gold-api.com/price/" + FEEDS[s].k).then(function (j) { setP(s, j.price); })); });
     jobs.push(fetchJSON("https://api.binance.com/api/v3/ticker/price?symbols=" + encodeURIComponent('["BTCUSDT","ETHUSDT"]')).then(function (a) {
-      a.forEach(function (x) { Object.keys(FEEDS).forEach(function (s) { if (FEEDS[s].k === x.symbol) prices[s] = parseFloat(x.price); }); });
+      a.forEach(function (x) { Object.keys(FEEDS).forEach(function (s) { if (FEEDS[s].src === "bin" && FEEDS[s].k === x.symbol) setP(s, parseFloat(x.price)); }); });
     }));
     if (now - fxAt > 25000) { fxAt = now; jobs.push(fetchJSON("https://api.coinbase.com/v2/exchange-rates?currency=USD").then(function (j) {
-      var r = j.data.rates; Object.keys(FEEDS).forEach(function (s) { var f = FEEDS[s]; if (f.src === "fx" && r[f.k]) prices[s] = f.inv ? 1 / parseFloat(r[f.k]) : parseFloat(r[f.k]); });
+      var r = j.data.rates; Object.keys(FEEDS).forEach(function (s) { var f = FEEDS[s]; if (f.src === "fx" && r[f.k]) setP(s, f.inv ? 1 / parseFloat(r[f.k]) : parseFloat(r[f.k])); });
+      Object.keys(FEEDS).forEach(function (s) { var f = FEEDS[s]; if (f.src === "x" && prices[f.a] && prices[f.b]) setP(s, prices[f.a] * prices[f.b]); if (f.src === "xd" && prices[f.a] && prices[f.b]) setP(s, prices[f.a] / prices[f.b]); });
     })); }
+    jobs.push(pollInd());
     Promise.allSettled(jobs).then(function (res) {
       var ok = res.filter(function (x) { return x.status === "fulfilled"; }).length;
       $("a-status").textContent = ok ? "● Live · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Offline, retrying…";
@@ -318,29 +355,100 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       showNow(); checkAlerts(); renderAlerts();
     });
   }
+  function setP(s, v) { if (v == null || isNaN(v)) return; if (prices[s] != null && prices[s] !== v) prevPrices[s] = prices[s]; prices[s] = v; }
+  // indicators from live candles
+  function ema(vals, n) { var k = 2 / (n + 1), out = [], e = null; vals.forEach(function (v, i) { e = e == null ? v : v * k + e * (1 - k); out.push(i >= n - 1 ? e : null); }); return out; }
+  function rsi(vals, n) { var out = [], g = 0, l = 0; for (var i = 1; i < vals.length; i++) { var d = vals[i] - vals[i - 1], up = Math.max(d, 0), dn = Math.max(-d, 0);
+    if (i <= n) { g += up; l += dn; if (i === n) { g /= n; l /= n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } } else { g = (g * (n - 1) + up) / n; l = (l * (n - 1) + dn) / n; out[i] = l === 0 ? 100 : 100 - 100 / (1 + g / l); } } return out; }
+  function pollInd() {
+    var need = {}; alerts.forEach(function (a) { if (IND[a.type] && !a.done && FEEDS[a.sym].kl) need[FEEDS[a.sym].kl + "|" + a.tf] = 1; });
+    var keys = Object.keys(need); if (!keys.length) return Promise.resolve();
+    return Promise.allSettled(keys.map(function (k) { var p = k.split("|");
+      return fetchJSON("https://api.binance.com/api/v3/klines?symbol=" + p[0] + "&interval=" + p[1] + "&limit=300").then(function (rows) {
+        var closed = rows.filter(function (r) { return r[6] < Date.now(); });
+        ind[k] = { closes: closed.map(function (r) { return parseFloat(r[4]); }), last: closed.length ? closed[closed.length - 1][0] : 0 };
+      }); }));
+  }
+  function indState(a) {
+    var c = ind[FEEDS[a.sym].kl + "|" + a.tf]; if (!c || c.closes.length < 50) return null;
+    if (a.type === "rsiAbove" || a.type === "rsiBelow") { var r = rsi(c.closes, a.rsilen || 14); return { bar: c.last, v: r[r.length - 1], pv: r[r.length - 2] }; }
+    var f = ema(c.closes, a.fast || 9), s = ema(c.closes, a.slow || 21), n = c.closes.length - 1;
+    return { bar: c.last, d: f[n] - s[n], pd: f[n - 1] - s[n - 1], fast: f[n], slow: s[n] };
+  }
+  function lo(a) { return Math.min(a.price, a.price2); } function hi(a) { return Math.max(a.price, a.price2); }
+  function hitNow(a, p, pp) {
+    switch (a.type) {
+      case "above": return p >= a.price;
+      case "below": return p <= a.price;
+      case "crossUp": return pp != null && pp < a.price && p >= a.price;
+      case "crossDown": return pp != null && pp > a.price && p <= a.price;
+      case "cross": return pp != null && ((pp < a.price && p >= a.price) || (pp > a.price && p <= a.price));
+      case "enter": return pp != null && (pp < lo(a) || pp > hi(a)) && p >= lo(a) && p <= hi(a);
+      case "exit": return pp != null && pp >= lo(a) && pp <= hi(a) && (p < lo(a) || p > hi(a));
+      case "pctUp": return p >= a.ref * (1 + a.pct / 100);
+      case "pctDown": return p <= a.ref * (1 - a.pct / 100);
+    }
+    var st = indState(a); if (!st || st.bar === a.lastBar) return false;
+    a.lastBar = st.bar;
+    if (a.type === "rsiAbove") return st.pv != null && st.pv <= a.rsi && st.v > a.rsi;
+    if (a.type === "rsiBelow") return st.pv != null && st.pv >= a.rsi && st.v < a.rsi;
+    if (a.type === "emaUp") return st.pd <= 0 && st.d > 0;
+    if (a.type === "emaDown") return st.pd >= 0 && st.d < 0;
+    return false;
+  }
+  function describe(a) {
+    var s = a.sym + " ", P = function (v) { return fmtP(a.sym, v); };
+    switch (a.type) {
+      case "above": return s + "≥ " + P(a.price); case "below": return s + "≤ " + P(a.price);
+      case "crossUp": return s + "crosses ↑ " + P(a.price); case "crossDown": return s + "crosses ↓ " + P(a.price); case "cross": return s + "crosses " + P(a.price);
+      case "enter": return s + "enters " + P(lo(a)) + "–" + P(hi(a)); case "exit": return s + "leaves " + P(lo(a)) + "–" + P(hi(a));
+      case "pctUp": return s + "+" + a.pct + "% (from " + P(a.ref) + ")"; case "pctDown": return s + "−" + a.pct + "% (from " + P(a.ref) + ")";
+      case "rsiAbove": return s + "RSI(" + a.rsilen + ") > " + a.rsi + " · " + a.tf; case "rsiBelow": return s + "RSI(" + a.rsilen + ") < " + a.rsi + " · " + a.tf;
+      case "emaUp": return s + "EMA " + a.fast + "/" + a.slow + " cross ↑ · " + a.tf; case "emaDown": return s + "EMA " + a.fast + "/" + a.slow + " cross ↓ · " + a.tf;
+    }
+    return s;
+  }
+  function liveInfo(a) {
+    var p = prices[a.sym]; if (p == null) return "Waiting for price…";
+    if (IND[a.type]) { var st = indState(a); if (!st) return "Now " + fmtP(a.sym, p) + " · loading candles…";
+      return a.type.indexOf("rsi") === 0 ? "Now RSI " + st.v.toFixed(1) : "Fast " + fmtP(a.sym, st.fast) + " · Slow " + fmtP(a.sym, st.slow); }
+    var target = a.type === "pctUp" ? a.ref * (1 + a.pct / 100) : a.type === "pctDown" ? a.ref * (1 - a.pct / 100) : (a.type === "enter" || a.type === "exit") ? (p < lo(a) ? lo(a) : p > hi(a) ? hi(a) : null) : a.price;
+    return "Now " + fmtP(a.sym, p) + (target != null ? " · " + fmtP(a.sym, Math.abs(target - p)) + " away" : " · inside zone");
+  }
   function showNow() { var s = $("a-sym").value; $("a-now").value = fmtP(s, prices[s]); if (!$("a-price").value && prices[s] != null) $("a-price").value = fmtP(s, prices[s]); }
-  $("a-sym").addEventListener("change", function () { put("asym", $("a-sym").value); $("a-price").value = ""; showNow(); });
+  $("a-sym").addEventListener("change", function () { put("asym", $("a-sym").value); $("a-price").value = ""; $("a-price2").value = ""; showNow(); formFields(); });
   function renderAlerts() {
     var box = $("a-list"); box.textContent = "";
-    if (!alerts.length) { var e = document.createElement("p"); e.className = "muted"; e.textContent = "No alarms yet. Pick a symbol, enter a price and tap Set alarm."; box.appendChild(e); return; }
+    if (!alerts.length) { var e = document.createElement("p"); e.className = "muted"; e.textContent = "No alarms yet. Pick a symbol and an alarm type, then tap Set alarm."; box.appendChild(e); return; }
     alerts.forEach(function (a) {
-      var d = document.createElement("div"); d.className = "alert" + (a.fired ? " fired" : "");
-      var p = prices[a.sym], info = document.createElement("div");
-      var b = document.createElement("b"); b.className = "num"; b.textContent = a.sym + " " + (a.cond === "above" ? "≥ " : "≤ ") + fmtP(a.sym, a.price);
+      var d = document.createElement("div"), info = document.createElement("div"); d.className = "alert" + (a.done ? " fired" : "");
+      var b = document.createElement("b"); b.className = "num"; b.textContent = describe(a);
       var sm = document.createElement("small"); sm.className = "num";
-      sm.textContent = a.fired ? "✓ Rang at " + new Date(a.fired).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : (p != null ? "Now " + fmtP(a.sym, p) + " · " + fmtP(a.sym, Math.abs(a.price - p)) + " away" : "Waiting for price…");
+      sm.textContent = a.done ? (a.expired ? "Expired" : "✓ Rang " + new Date(a.fired).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : liveInfo(a) + (a.rep === "every" ? " · repeats" + (a.n ? " (rang " + a.n + "×)" : "") : "") + (a.exp ? " · until " + new Date(a.exp).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
       info.appendChild(b); info.appendChild(sm);
       if (a.note) { var n = document.createElement("small"); n.textContent = a.note; info.appendChild(n); }
+      var acts = document.createElement("div"); acts.style.display = "flex"; acts.style.gap = "6px";
+      if (a.done && !a.expired) { var re = document.createElement("button"); re.type = "button"; re.textContent = "↻"; re.title = "Turn on again"; re.setAttribute("aria-label", "Turn alarm on again");
+        re.addEventListener("click", function () { a.done = false; a.fired = 0; a.lastBar = null; if (a.type === "pctUp" || a.type === "pctDown") a.ref = prices[a.sym] || a.ref; put("alerts", alerts); renderAlerts(); }); acts.appendChild(re); }
       var del = document.createElement("button"); del.type = "button"; del.textContent = "✕"; del.setAttribute("aria-label", "Delete alarm");
       del.addEventListener("click", function () { alerts = alerts.filter(function (x) { return x.id !== a.id; }); put("alerts", alerts); renderAlerts(); });
-      d.appendChild(info); d.appendChild(del); box.appendChild(d);
+      acts.appendChild(del); d.appendChild(info); d.appendChild(acts); box.appendChild(d);
     });
   }
+  var lastSeen = {};
   function checkAlerts() {
-    var changed = false;
+    var changed = false, now = Date.now();
     alerts.forEach(function (a) {
-      if (a.fired) return; var p = prices[a.sym]; if (p == null) return;
-      if ((a.cond === "above" && p >= a.price) || (a.cond === "below" && p <= a.price)) { a.fired = Date.now(); changed = true; ring(a, p); }
+      if (a.done) return;
+      if (a.exp && now > a.exp) { a.done = true; a.expired = true; changed = true; return; }
+      var p = prices[a.sym]; if (p == null) return;
+      var pp = lastSeen[a.id] != null ? lastSeen[a.id] : null; lastSeen[a.id] = p;
+      if (a.pause && now < a.pause) return;
+      if (hitNow(a, p, pp)) {
+        a.fired = now; a.n = (a.n || 0) + 1; changed = true;
+        if (a.rep === "every") a.pause = now + 5 * 60000; else a.done = true;
+        ring(a, p);
+      }
     });
     if (changed) put("alerts", alerts);
   }
@@ -349,27 +457,37 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   function beep(at, f) { var c = ac(); if (!c) return; var o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.4, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.25); o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + 0.3); }
   function chime() { var c = ac(); if (!c) return; var t0 = c.currentTime + 0.05; [880, 1175, 1568].forEach(function (f, i) { beep(t0 + i * 0.18, f); }); }
   function ring(a, p) {
-    var msg = a.sym + (a.cond === "above" ? " reached " : " dropped to ") + fmtP(a.sym, a.price) + " · now " + fmtP(a.sym, p) + (a.note ? "\n" + a.note : "");
+    var msg = describe(a) + " · now " + fmtP(a.sym, p) + (a.note ? "\n" + a.note : "");
     $("ring-t").textContent = "🔔 " + a.sym + " alarm"; $("ring-d").textContent = msg; $("ring").hidden = false;
     chime(); clearInterval(ringT); var n = 0; ringT = setInterval(function () { chime(); if (++n >= 20) stopRing(); }, 1500);
     try { if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 600]); } catch (e) {}
-    try { if (window.Notification && Notification.permission === "granted") new Notification("🔔 " + a.sym + " alarm", { body: msg, tag: a.id }); } catch (e) {}
+    try { if (window.Notification && Notification.permission === "granted") new Notification("🔔 " + a.sym + " alarm", { body: msg, tag: a.id + "-" + a.n }); } catch (e) {}
     document.title = "🔔 " + a.sym + " alarm!";
   }
   function stopRing() { clearInterval(ringT); ringT = null; $("ring").hidden = true; document.title = "PipDesk"; }
   $("ring-stop").addEventListener("click", stopRing);
   $("a-form").addEventListener("submit", function (ev) {
     ev.preventDefault(); ac();
-    var s = $("a-sym").value, pr = parseFloat($("a-price").value); if (!(pr > 0)) return;
-    var p = prices[s], cond = $("a-cond").value;
-    alerts.unshift({ id: "a" + Date.now(), sym: s, cond: cond, price: pr, note: $("a-note").value.trim(), created: Date.now(), fired: 0 });
-    put("alerts", alerts); $("a-note").value = ""; renderAlerts();
-    if (p != null && ((cond === "above" && p >= pr) || (cond === "below" && p <= pr))) checkAlerts();
+    var s = $("a-sym").value, ty = $("a-type").value, f = FIELDS[ty], num = function (id) { return parseFloat($(id).value); };
+    if (IND[ty] && !FEEDS[s].kl) { formFields(); return; }
+    var a = { id: "a" + Date.now(), sym: s, type: ty, rep: $("a-rep").value, note: $("a-note").value.trim(), created: Date.now(), fired: 0, n: 0, done: false };
+    var h = +$("a-exp").value; if (h) a.exp = Date.now() + h * 3600000;
+    if (f.indexOf("price") >= 0) { a.price = num("a-price"); if (!(a.price > 0)) { $("a-price").focus(); return; } }
+    if (f.indexOf("price2") >= 0) { a.price2 = num("a-price2"); if (!(a.price2 > 0)) { $("a-price2").focus(); return; } }
+    if (f.indexOf("pct") >= 0) { a.pct = num("a-pct"); if (!(a.pct > 0) || prices[s] == null) { $("a-pct").focus(); return; } a.ref = prices[s]; }
+    if (f.indexOf("tf") >= 0) a.tf = $("a-tf").value;
+    if (f.indexOf("rsi") >= 0) { a.rsi = num("a-rsi"); a.rsilen = Math.max(2, Math.round(num("a-rsilen")) || 14); }
+    if (f.indexOf("ema") >= 0) { a.fast = Math.max(2, Math.round(num("a-fast")) || 9); a.slow = Math.max(a.fast + 1, Math.round(num("a-slow")) || 21); }
+    if (IND[ty]) { a.lastBar = null; }
+    alerts.unshift(a); put("alerts", alerts); $("a-note").value = "";
+    if (IND[ty]) pollInd().then(function () { var st = indState(a); if (st) a.lastBar = st.bar; put("alerts", alerts); renderAlerts(); });
+    if (ty === "above" || ty === "below") checkAlerts();
     renderAlerts();
   });
   $("a-test").addEventListener("click", function () { ac(); chime(); });
   function notifyBtn() { var b = $("a-notify"); if (!window.Notification) { b.hidden = true; return; } if (Notification.permission === "granted") { b.textContent = "📲 Notifications on"; b.disabled = true; } }
   $("a-notify").addEventListener("click", function () { ac(); try { Notification.requestPermission().then(notifyBtn); } catch (e) {} });
+  formFields();
   notifyBtn(); renderAlerts(); poll(); setInterval(poll, 8000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
 })();
