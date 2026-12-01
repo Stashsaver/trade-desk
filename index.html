@@ -64,11 +64,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .rp-pl{display:grid;margin-left:auto;text-align:right;font-size:.8rem;color:var(--muted)}.rp-pl b#rp-open{font-size:1.15rem;color:var(--fg)}
 .rp-msg{margin:0;padding:4px 10px 6px;font-size:.78rem;color:var(--muted);background:var(--panel)}
 @media(max-width:820px){.rp-trade label{width:76px}.rp-pl{margin-left:0;text-align:left;width:100%}.rp-trade .buy,.rp-trade .sell{min-width:0;flex:1}}
-.wl-h,.wl button{display:grid;grid-template-columns:minmax(0,1fr) auto 62px;gap:8px;align-items:center}
+.wl-h,.wl .wl-main{display:grid;grid-template-columns:minmax(0,1fr) auto 62px;gap:8px;align-items:center}
+.wl-h{padding-right:40px!important}.wlr{display:grid;grid-template-columns:minmax(0,1fr) 34px;align-items:center}
+.star{background:none;border:0;padding:6px;font-size:1rem;color:#4b5263;cursor:pointer}.star[aria-pressed="true"]{color:#f5c86b}.star:hover{color:#f5c86b}
+.tfav{display:flex;flex-wrap:wrap;gap:6px}.tfav button{padding:6px 9px;font:600 .78rem var(--mono)}
 .wl-h{font-size:.72rem;color:var(--muted);padding:0 8px;text-transform:uppercase;letter-spacing:.06em}
 .wl{display:grid;gap:1px}
-.wl button{width:100%;background:none;border:0;border-radius:6px;padding:8px;text-align:left;font-weight:500}
-.wl button:hover{background:var(--panel-2)}.wl button[aria-current="true"]{background:rgba(59,130,246,.12)}
+.wl .wl-main{width:100%;background:none;border:0;border-radius:6px;padding:8px;text-align:left;font-weight:500}
+.wl .wl-main:hover{background:var(--panel-2)}.wl .wlr:has(.wl-main[aria-current="true"]){background:rgba(59,130,246,.12);border-radius:6px}
 .wl b{font:700 .85rem var(--mono)}.wl small{display:block;color:var(--muted);font-size:.7rem;font-weight:500}
 .wl .px{font:600 .85rem var(--mono);text-align:right;transition:color .6s}.wl .px.tu{color:var(--up)}.wl .px.td{color:var(--down)}
 .wl .ch{font:600 .75rem var(--mono);text-align:right}
@@ -154,7 +157,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     <section class="card" id="tab-watch">
       <div class="wl-h"><span>Symbol</span><span>Last</span><span>Chg*</span></div>
       <div class="wl" id="wl"></div>
-      <p class="note">Tap a symbol to open it on the chart. *Change since you opened PipDesk. Indices have no free live feed, so their price shows on the chart only. Prices: gold &amp; silver every few seconds, crypto live, forex every 30–60 s.</p>
+      <p class="note">Tap a symbol to open it on the chart. Tap ☆ to add it to your favourites in the top bar. *Change since you opened PipDesk. Indices have no free live feed, so their price shows on the chart only. Prices: gold &amp; silver every few seconds, crypto live, forex every 30–60 s.</p>
     </section>
     <section class="card" id="tab-risk" hidden>
       <h2>Lot size calculator</h2>
@@ -245,6 +248,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       <label class="tog"><input type="checkbox" id="cs-gridon" checked> Show grid lines</label>
       <label class="tog"><input type="checkbox" id="cs-vol" checked> Show volume</label>
       <label>Candle type<select id="cs-type"><option value="1">Candles</option><option value="9">Hollow candles</option><option value="8">Heikin Ashi</option><option value="0">Bars</option><option value="2">Line</option><option value="3">Area</option><option value="10">Baseline</option></select></label>
+      <div style="display:grid;gap:6px"><span class="muted">Favourite timeframes (shown in the top bar)</span><div class="tfav" id="tf-fav"></div></div>
       <button type="button" id="cs-reset">Reset to default</button>
       <p class="note">Your colours are saved on this device and used in Replay too. Tip: right-click the chart for even more TradingView settings.</p>
     </section>
@@ -350,30 +354,52 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   function setSym(full) {
     cur = full; put("sym", cur);
     document.querySelectorAll("#syms button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.sym === cur ? "true" : "false"); });
-    document.querySelectorAll("#wl button").forEach(function (x) { x.setAttribute("aria-current", x.dataset.sym === cur ? "true" : "false"); });
+    document.querySelectorAll("#wl .wl-main").forEach(function (x) { x.setAttribute("aria-current", x.dataset.sym === cur ? "true" : "false"); });
     chart();
     var short = (SYMS.filter(function (s) { return s[1] === full; })[0] || [""])[0], inst = INST.filter(function (i) { return i[0] === short; })[0];
     if (inst) { $("r-inst").value = inst[0]; calc(); }
   }
-  SYMS.slice(0, 7).forEach(function (s) {
-    var b = document.createElement("button"); b.type = "button"; b.textContent = s[0]; b.dataset.sym = s[1]; b.setAttribute("aria-pressed", s[1] === cur ? "true" : "false");
-    b.addEventListener("click", function () { setSym(s[1]); });
-    $("syms").appendChild(b);
-  });
-  SYMS.forEach(function (s) {
-    var b = document.createElement("button"); b.type = "button"; b.dataset.sym = s[1]; b.setAttribute("aria-current", s[1] === cur ? "true" : "false");
-    b.innerHTML = '<span><b></b><small></small></span><span class="px num" data-px="' + s[0] + '">—</span><span class="ch num" data-ch="' + s[0] + '"></span>';
-    b.querySelector("b").textContent = s[0]; b.querySelector("small").textContent = NAMES[s[0]] || "";
-    b.addEventListener("click", function () { setSym(s[1]); if (matchMedia("(max-width: 820px)").matches) closePanel(); });
-    $("wl").appendChild(b);
-  });
+  var favSyms = get("favsyms", SYMS.slice(0, 7).map(function (s) { return s[0]; }));
+  function renderSymBar() {
+    $("syms").textContent = "";
+    SYMS.filter(function (s) { return favSyms.indexOf(s[0]) >= 0; }).forEach(function (s) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = s[0]; b.dataset.sym = s[1]; b.setAttribute("aria-pressed", s[1] === cur ? "true" : "false");
+      b.addEventListener("click", function () { setSym(s[1]); });
+      $("syms").appendChild(b);
+    });
+  }
+  renderSymBar();
+  // watchlist: favourites first, star to add/remove from the top bar
+  function renderWl() {
+    $("wl").textContent = "";
+    SYMS.slice().sort(function (a, b) { return (favSyms.indexOf(b[0]) >= 0) - (favSyms.indexOf(a[0]) >= 0); }).forEach(function (s) {
+      var row = document.createElement("div"); row.className = "wlr";
+      var b = document.createElement("button"); b.type = "button"; b.className = "wl-main"; b.dataset.sym = s[1]; b.setAttribute("aria-current", s[1] === cur ? "true" : "false");
+      b.innerHTML = '<span><b></b><small></small></span><span class="px num" data-px="' + s[0] + '">—</span><span class="ch num" data-ch="' + s[0] + '"></span>';
+      b.querySelector("b").textContent = s[0]; b.querySelector("small").textContent = NAMES[s[0]] || "";
+      b.addEventListener("click", function () { setSym(s[1]); if (matchMedia("(max-width: 820px)").matches) closePanel(); });
+      var on = favSyms.indexOf(s[0]) >= 0, st = document.createElement("button"); st.type = "button"; st.className = "star"; st.textContent = on ? "★" : "☆";
+      st.setAttribute("aria-pressed", on ? "true" : "false"); st.setAttribute("aria-label", (on ? "Remove " : "Add ") + s[0] + (on ? " from" : " to") + " favourites");
+      st.addEventListener("click", function () { var i = favSyms.indexOf(s[0]); if (i >= 0) favSyms.splice(i, 1); else favSyms.push(s[0]); put("favsyms", favSyms); renderSymBar(); renderWl(); if (typeof renderWatch === "function") renderWatch(); });
+      row.appendChild(b); row.appendChild(st); $("wl").appendChild(row);
+    });
+  }
+  renderWl();
   // every TradingView timeframe the free chart supports
   var TFS = [["1m","1"],["3m","3"],["5m","5"],["15m","15"],["30m","30"],["45m","45"],["1H","60"],["2H","120"],["3H","180"],["4H","240"],["1D","D"],["1W","W"],["1M","M"],["3M","3M"],["6M","6M"],["12M","12M"]];
-  TFS.forEach(function (f) {
-    var b = document.createElement("button"); b.type = "button"; b.textContent = f[0]; b.setAttribute("aria-pressed", get("tf", "15") === f[1] ? "true" : "false");
-    b.addEventListener("click", function () { put("tf", f[1]); document.querySelectorAll("#tfs button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); chart(); });
-    $("tfs").appendChild(b);
-  });
+  var favTfs = get("favtfs", ["1", "5", "15", "60", "240", "D", "W"]);
+  function renderTfBar() {
+    $("tfs").textContent = "";
+    TFS.filter(function (f) { return favTfs.indexOf(f[1]) >= 0 || f[1] === get("tf", "15"); }).forEach(function (f) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = f[0]; b.setAttribute("aria-pressed", get("tf", "15") === f[1] ? "true" : "false");
+      b.addEventListener("click", function () { put("tf", f[1]); renderTfBar(); chart(); });
+      $("tfs").appendChild(b);
+    });
+    var box = $("tf-fav"); if (!box) return; box.textContent = "";
+    TFS.forEach(function (f) { var on = favTfs.indexOf(f[1]) >= 0, b = document.createElement("button"); b.type = "button"; b.textContent = (on ? "★ " : "☆ ") + f[0]; b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.addEventListener("click", function () { var i = favTfs.indexOf(f[1]); if (i >= 0) favTfs.splice(i, 1); else favTfs.push(f[1]); put("favtfs", favTfs); renderTfBar(); }); box.appendChild(b); });
+  }
+  renderTfBar();
   var xfs = document.createElement("button"); xfs.type = "button"; xfs.className = "xfs"; xfs.textContent = "✕ Exit full screen"; $("chartbox").after(xfs);
   function fs(on) { $("chartbox").classList.toggle("fs", on); document.body.style.overflow = on ? "hidden" : ""; }
   $("full").addEventListener("click", function () { fs(true); });
