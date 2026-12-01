@@ -126,6 +126,22 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
 
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
+  // ---------- moved from the old link: bring the saved data along ----------
+  (function () {
+    var h = location.hash || "";
+    if (h.indexOf("#move=") !== 0) return;
+    try {
+      var json = decodeURIComponent(escape(atob(h.slice(6).replace(/-/g, "+").replace(/_/g, "/"))));
+      var data = JSON.parse(json);
+      Object.keys(data).forEach(function (k) {
+        if (!/^(stash-|desk-)/.test(k) || typeof data[k] !== "string") return;
+        if (localStorage.getItem(k) == null) localStorage.setItem(k, data[k]);
+      });
+    } catch (e) {}
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  })();
+</script>
+<script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var get = function (k, d) { try { var v = localStorage.getItem("desk-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
