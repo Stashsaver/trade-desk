@@ -6,38 +6,61 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-/* Layout: live chart fills the top; tool panels in tabs underneath (side-by-side on wide screens). */
-:root { --bg:#000; --panel:#07080a; --panel-2:#0e1013; --line:#1a1d22; --fg:#f2f4f7; --muted:#8a93a3; --acc:#5eead4; --acc-ink:#032019; --gold:#f5c86b; --up:#34d399; --down:#f87171; --warn:#fbbf24;
+/* Layout: trading-terminal style. Chart fills the screen, panels on the right with an icon rail, status bar at the bottom. */
+:root { --bg:#0e1014; --panel:#14171c; --panel-2:#1b1f26; --line:#262b34; --fg:#e6e9ef; --muted:#8b93a1; --acc:#3b82f6; --acc-ink:#ffffff; --gold:#f5c86b; --up:#22c55e; --down:#ef4444; --warn:#f59e0b;
   --font:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace; color-scheme:dark; }
 *{box-sizing:border-box} [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
-.wrap{display:grid;gap:12px;padding:12px max(12px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));padding-top:calc(12px + env(safe-area-inset-top))}
-@media(min-width:1100px){.wrap{grid-template-columns:minmax(0,1fr) 380px;height:100vh;align-items:stretch}.side{overflow-y:auto}}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}.brand i{width:12px;height:12px;border-radius:3px;background:var(--acc);box-shadow:0 0 14px var(--acc)}
-.syms{display:flex;gap:6px;flex-wrap:wrap}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased;height:100%;overflow:hidden}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.top{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--panel);min-width:0}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1rem;padding:0 6px;white-space:nowrap}.brand i{width:10px;height:10px;border-radius:3px;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.sep{width:1px;height:22px;background:var(--line);flex:none}.grow{flex:1}
+.syms,.tfs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}.syms::-webkit-scrollbar,.tfs::-webkit-scrollbar{display:none}
 button,input,select,textarea{font:inherit;color:inherit}
-button{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-weight:600}
+button{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:7px 11px;cursor:pointer;font-weight:600}
+.syms button,.tfs button{background:none;border:0;border-radius:4px;padding:6px 8px;color:var(--muted);font:600 .8rem var(--mono);flex:none}
+.syms button:hover,.tfs button:hover{background:var(--panel-2);color:var(--fg)}
+.syms button[aria-pressed="true"],.tfs button[aria-pressed="true"]{color:var(--acc);background:rgba(59,130,246,.12)}
+.ibtn{background:none;border:0;border-radius:6px;padding:6px 9px;font-size:1rem;flex:none}.ibtn:hover{background:var(--panel-2)}.ibtn.sm{font-size:.85rem;padding:4px 8px}
+.live{font:600 .75rem var(--mono);color:var(--up);padding:0 6px;white-space:nowrap}
 button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
 button.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.chart{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;height:62vh;min-height:420px}
-@media(min-width:1100px){.main{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:12px;min-height:0}.chart{height:auto}}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 320px 56px;min-height:0}
+.body.closed{grid-template-columns:minmax(0,1fr) 0 56px}.body.closed .side{display:none}
+.chart{min-height:0;background:var(--bg)}
 #tv{width:100%;height:100%}
-.tfbar{display:flex;gap:8px;align-items:center}
-.tfs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none;padding-bottom:2px}
-.tfs::-webkit-scrollbar{display:none}
-.tfs button{padding:6px 9px;font:600 .78rem ui-monospace,monospace;flex:none}
-#full{flex:none;padding:6px 10px;font-size:.8rem}
-.chart.fs{position:fixed;inset:0;z-index:50;height:100vh!important;border-radius:0;border:0}
-.chart.fs + .xfs, .xfs{display:none}
-.chart.fs ~ .xfs{display:block}
-.xfs{position:fixed;top:10px;right:10px;z-index:51}
-.side{display:grid;gap:12px;align-content:start}
-.tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px}
-.tabs button{flex:1;border:0;background:none;color:var(--muted);padding:9px 4px}
-.tabs button[aria-selected="true"]{background:var(--panel-2);color:var(--fg);box-shadow:inset 0 -2px 0 var(--acc)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
+.chart.fs{position:fixed;inset:0;z-index:50}
+.xfs{display:none;position:fixed;top:10px;right:10px;z-index:51}.chart.fs ~ .xfs{display:block}
+.side{border-left:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.side-h{display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}
+.side-h b{font-size:.92rem}
+.side-c{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.rail{display:flex;flex-direction:column;gap:2px;padding:6px 4px;border-left:1px solid var(--line);background:var(--panel)}
+.rail button{background:none;border:0;border-radius:8px;padding:8px 0 6px;display:grid;justify-items:center;gap:1px;color:var(--muted)}
+.rail button span{font-size:1.15rem;line-height:1}.rail button small{font-size:.6rem;font-weight:600;letter-spacing:.02em}
+.rail button:hover{background:var(--panel-2);color:var(--fg)}
+.rail button[aria-selected="true"]{background:rgba(59,130,246,.14);color:var(--acc)}
+.status{display:flex;align-items:center;gap:14px;padding:4px 12px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel);font-size:.74rem;color:var(--muted);overflow-x:auto;white-space:nowrap}
+.st-sess{display:flex;gap:14px}.st-sess span{display:inline-flex;align-items:center;gap:5px}
+.wl-h,.wl button{display:grid;grid-template-columns:minmax(0,1fr) auto 62px;gap:8px;align-items:center}
+.wl-h{font-size:.72rem;color:var(--muted);padding:0 8px;text-transform:uppercase;letter-spacing:.06em}
+.wl{display:grid;gap:1px}
+.wl button{width:100%;background:none;border:0;border-radius:6px;padding:8px;text-align:left;font-weight:500}
+.wl button:hover{background:var(--panel-2)}.wl button[aria-current="true"]{background:rgba(59,130,246,.12)}
+.wl b{font:700 .85rem var(--mono)}.wl small{display:block;color:var(--muted);font-size:.7rem;font-weight:500}
+.wl .px{font:600 .85rem var(--mono);text-align:right;transition:color .6s}.wl .px.tu{color:var(--up)}.wl .px.td{color:var(--down)}
+.wl .ch{font:600 .75rem var(--mono);text-align:right}
+@media(max-width:820px){
+  .hide-m,.tfs{display:none}.brand{font-size:.92rem}
+  .body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;position:relative}
+  .rail{flex-direction:row;justify-content:space-around;border-left:0;border-top:1px solid var(--line);grid-row:2}
+  .rail button{flex:1;padding:6px 0}
+  .side{position:absolute;left:0;right:0;bottom:0;height:62%;z-index:20;border-left:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.5)}
+  .body.closed{grid-template-columns:minmax(0,1fr)}
+  .status{display:none}
+}
+.card{padding:14px;display:grid;gap:12px}
 h2{margin:0;font-size:1rem}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 label{display:grid;gap:4px;font-size:.8rem;color:var(--muted)}
@@ -52,6 +75,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
 .trade small{color:var(--muted);display:block}.up{color:var(--up)}.down{color:var(--down)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats div{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:2px}.stats b{font:700 1.1rem var(--mono)}
 .note{font-size:.78rem;color:var(--muted)}
+.side .card > h2:first-child,.side .card > .row:first-child > h2{display:none}
 .alert{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line)}
 .alert small{color:var(--muted);display:block}.alert.fired{opacity:.55}
 .ring{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px}
@@ -60,26 +84,29 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
 @media (prefers-reduced-motion:reduce){.ring .bell{animation:none}}
 </style></head><body>
-<div class="wrap">
-  <div class="main">
-    <header>
-      <div class="brand"><i aria-hidden="true"></i>PipDesk</div>
-      <div class="syms" id="syms"></div>
-    </header>
-    <div class="tfbar"><div class="tfs" id="tfs" role="group" aria-label="Timeframe"></div><button type="button" id="full" title="Full screen chart">⛶ Full screen</button></div>
+<div class="app">
+  <header class="top">
+    <div class="brand"><i aria-hidden="true"></i>PipDesk</div>
+    <div class="sep"></div>
+    <div class="syms" id="syms" role="group" aria-label="Symbols"></div>
+    <div class="sep hide-m"></div>
+    <div class="tfs" id="tfs" role="group" aria-label="Timeframe"></div>
+    <div class="grow"></div>
+    <span class="live num hide-m" id="top-live">● Live</span>
+    <button type="button" class="ibtn" id="top-alert" title="Create alarm" aria-label="Create alarm">🔔</button>
+    <button type="button" class="ibtn" id="full" title="Full screen" aria-label="Full screen">⛶</button>
+  </header>
+  <div class="body" id="body">
     <div class="chart" id="chartbox"><div id="tv"></div></div>
-  </div>
-
-  <aside class="side">
-    <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="risk">🎯 Lots</button>
-      <button role="tab" aria-selected="false" data-tab="prop">🛡️ Rules</button>
-      <button role="tab" aria-selected="false" data-tab="journal">📓 Journal</button>
-      <button role="tab" aria-selected="false" data-tab="sessions">🕐 Sessions</button>
-      <button role="tab" aria-selected="false" data-tab="alerts">🔔 Alarms</button>
-    </div>
-
-    <section class="card" id="tab-risk">
+    <aside class="side" id="side">
+      <div class="side-h"><b id="side-t">Watchlist</b><button type="button" class="ibtn sm" id="side-x" aria-label="Close panel">✕</button></div>
+      <div class="side-c">
+    <section class="card" id="tab-watch">
+      <div class="wl-h"><span>Symbol</span><span>Last</span><span>Chg*</span></div>
+      <div class="wl" id="wl"></div>
+      <p class="note">Tap a symbol to open it on the chart. *Change since you opened PipDesk. Indices have no free live feed, so their price shows on the chart only. Prices: gold &amp; silver every few seconds, crypto live, forex every 30–60 s.</p>
+    </section>
+    <section class="card" id="tab-risk" hidden>
       <h2>Lot size calculator</h2>
       <div class="grid2">
         <label>Account balance ($)<input id="r-bal" type="number" inputmode="decimal" value="10000"></label>
@@ -159,7 +186,18 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       <div class="sess" id="sess"></div>
       <p class="note">Times shown in your local time. London + New York overlap is usually the busiest part of the day.</p>
     </section>
-  </aside>
+      </div>
+    </aside>
+    <nav class="rail tabs" role="tablist" aria-label="Panels">
+      <button role="tab" aria-selected="true" data-tab="watch" title="Watchlist"><span>☰</span><small>Watch</small></button>
+      <button role="tab" aria-selected="false" data-tab="alerts" title="Alarms"><span>🔔</span><small>Alarms</small></button>
+      <button role="tab" aria-selected="false" data-tab="risk" title="Lot size"><span>🎯</span><small>Lots</small></button>
+      <button role="tab" aria-selected="false" data-tab="prop" title="Prop rules"><span>🛡️</span><small>Rules</small></button>
+      <button role="tab" aria-selected="false" data-tab="journal" title="Journal"><span>📓</span><small>Journal</small></button>
+      <button role="tab" aria-selected="false" data-tab="sessions" title="Sessions"><span>🕐</span><small>Sessions</small></button>
+    </nav>
+  </div>
+  <footer class="status"><div class="st-sess" id="st-sess"></div><div class="grow"></div><span class="num" id="st-clock"></span></footer>
 </div>
 
 <div class="ring" id="ring" hidden role="alertdialog" aria-labelledby="ring-t"><div class="ring-in"><div class="bell" aria-hidden="true">🔔</div><h2 id="ring-t">Alarm</h2><p id="ring-d" class="num"></p><button type="button" class="primary" id="ring-stop">Stop alarm</button></div></div>
@@ -188,19 +226,35 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   var usd = function (n) { return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); };
 
   // ---------- live chart (official TradingView widget: all tools, indicators, drawings) ----------
-  var SYMS = [["XAUUSD", "OANDA:XAUUSD"], ["EURUSD", "OANDA:EURUSD"], ["GBPUSD", "OANDA:GBPUSD"], ["USDJPY", "OANDA:USDJPY"], ["NAS100", "OANDA:NAS100USD"], ["US30", "OANDA:US30USD"], ["BTCUSD", "BITSTAMP:BTCUSD"]];
+  var SYMS = [["XAUUSD", "OANDA:XAUUSD"], ["EURUSD", "OANDA:EURUSD"], ["GBPUSD", "OANDA:GBPUSD"], ["USDJPY", "OANDA:USDJPY"], ["NAS100", "OANDA:NAS100USD"], ["US30", "OANDA:US30USD"], ["BTCUSD", "BITSTAMP:BTCUSD"], ["XAGUSD", "OANDA:XAGUSD"], ["ETHUSD", "BITSTAMP:ETHUSD"], ["GBPJPY", "OANDA:GBPJPY"], ["EURJPY", "OANDA:EURJPY"], ["AUDUSD", "OANDA:AUDUSD"], ["USDCAD", "OANDA:USDCAD"], ["USDCHF", "OANDA:USDCHF"], ["NZDUSD", "OANDA:NZDUSD"], ["EURGBP", "OANDA:EURGBP"]];
   var cur = get("sym", "OANDA:XAUUSD");
   function chart() {
     $("tv").textContent = "";
     if (!window.TradingView) { $("tv").textContent = "Chart couldn't load. Check your internet and reload."; return; }
     new TradingView.widget({ container_id: "tv", autosize: true, symbol: cur, interval: get("tf", "15"),
-      watchlist: SYMS.map(function (s) { return s[1]; }), hotlist: true, show_popup_button: true, popup_width: "1200", popup_height: "800", hide_volume: false, hide_legend: false, range: "",  timezone: "Europe/Berlin", theme: "dark", style: "1", locale: "en",
-      toolbar_bg: "#07080a", enable_publishing: false, allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true, details: true, calendar: true, save_image: true, backgroundColor: "#07080a", gridColor: "rgba(255,255,255,0.04)" });
+      hotlist: false, show_popup_button: true, popup_width: "1200", popup_height: "800", hide_volume: false, hide_legend: false, range: "",  timezone: "Europe/Berlin", theme: "dark", style: "1", locale: "en",
+      toolbar_bg: "#14171c", enable_publishing: false, allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true, details: false, calendar: false, save_image: true, backgroundColor: "#0e1014", gridColor: "rgba(255,255,255,0.04)" });
   }
-  SYMS.forEach(function (s) {
-    var b = document.createElement("button"); b.type = "button"; b.textContent = s[0]; b.setAttribute("aria-pressed", s[1] === cur ? "true" : "false");
-    b.addEventListener("click", function () { cur = s[1]; put("sym", cur); document.querySelectorAll("#syms button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); chart(); var inst = INST.filter(function (i) { return i[0] === s[0]; })[0]; if (inst) { $("r-inst").value = inst[0]; calc(); } });
+  var NAMES = { XAUUSD: "Gold", XAGUSD: "Silver", EURUSD: "Euro / US Dollar", GBPUSD: "Pound / US Dollar", USDJPY: "US Dollar / Yen", NAS100: "Nasdaq 100", US30: "Dow Jones 30", BTCUSD: "Bitcoin", ETHUSD: "Ethereum", GBPJPY: "Pound / Yen", EURJPY: "Euro / Yen", AUDUSD: "Aussie / US Dollar", USDCAD: "US Dollar / Loonie", USDCHF: "US Dollar / Franc", NZDUSD: "Kiwi / US Dollar", EURGBP: "Euro / Pound" };
+  function setSym(full) {
+    cur = full; put("sym", cur);
+    document.querySelectorAll("#syms button").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.sym === cur ? "true" : "false"); });
+    document.querySelectorAll("#wl button").forEach(function (x) { x.setAttribute("aria-current", x.dataset.sym === cur ? "true" : "false"); });
+    chart();
+    var short = (SYMS.filter(function (s) { return s[1] === full; })[0] || [""])[0], inst = INST.filter(function (i) { return i[0] === short; })[0];
+    if (inst) { $("r-inst").value = inst[0]; calc(); }
+  }
+  SYMS.slice(0, 7).forEach(function (s) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = s[0]; b.dataset.sym = s[1]; b.setAttribute("aria-pressed", s[1] === cur ? "true" : "false");
+    b.addEventListener("click", function () { setSym(s[1]); });
     $("syms").appendChild(b);
+  });
+  SYMS.forEach(function (s) {
+    var b = document.createElement("button"); b.type = "button"; b.dataset.sym = s[1]; b.setAttribute("aria-current", s[1] === cur ? "true" : "false");
+    b.innerHTML = '<span><b></b><small></small></span><span class="px num" data-px="' + s[0] + '">—</span><span class="ch num" data-ch="' + s[0] + '"></span>';
+    b.querySelector("b").textContent = s[0]; b.querySelector("small").textContent = NAMES[s[0]] || "";
+    b.addEventListener("click", function () { setSym(s[1]); if (matchMedia("(max-width: 820px)").matches) closePanel(); });
+    $("wl").appendChild(b);
   });
   // every TradingView timeframe the free chart supports
   var TFS = [["1m","1"],["3m","3"],["5m","5"],["15m","15"],["30m","30"],["45m","45"],["1H","60"],["2H","120"],["3H","180"],["4H","240"],["1D","D"],["1W","W"],["1M","M"],["3M","3M"],["6M","6M"],["12M","12M"]];
@@ -217,14 +271,20 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   chart();
 
   // ---------- tabs ----------
+  var TITLES = { watch: "Watchlist", alerts: "Alarms", risk: "Lot size", prop: "Prop firm rules", journal: "Trading journal", sessions: "Market sessions" };
+  function openTab(name) {
+    document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", x.dataset.tab === name ? "true" : "false"); });
+    Object.keys(TITLES).forEach(function (n) { $("tab-" + n).hidden = n !== name; });
+    $("side-t").textContent = TITLES[name]; $("body").classList.remove("closed"); put("tab", name); put("panel", 1);
+  }
+  function closePanel() { $("body").classList.add("closed"); document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", "false"); }); put("panel", 0); }
   document.querySelectorAll(".tabs button").forEach(function (t) {
-    t.addEventListener("click", function () {
-      document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
-      ["risk", "prop", "journal", "sessions", "alerts"].forEach(function (n) { $("tab-" + n).hidden = n !== t.dataset.tab; });
-      put("tab", t.dataset.tab);
-    });
+    t.addEventListener("click", function () { if (t.getAttribute("aria-selected") === "true") closePanel(); else openTab(t.dataset.tab); });
   });
-  var lastTab = get("tab", "risk"); var tb = document.querySelector('.tabs button[data-tab="' + lastTab + '"]'); if (tb) tb.click();
+  $("side-x").addEventListener("click", closePanel);
+  $("top-alert").addEventListener("click", function () { openTab("alerts"); var s = document.getElementById("a-sym"); if (s) { var m = /:(\w+)/.exec(cur); var k = m ? m[1].replace("NAS100USD", "").replace("US30USD", "") : ""; if (k && s.querySelector('option[value="' + k + '"]')) { s.value = k; s.dispatchEvent(new Event("change")); } } });
+  openTab(TITLES[get("tab", "watch")] ? get("tab", "watch") : "watch");
+  if (get("panel", 1) === 0 || matchMedia("(max-width: 820px)").matches) closePanel();
 
   // ---------- lot size calculator ----------
   // [name, unit label, size of 1 unit in price, $ value of 1.00 price move for 1 lot]
@@ -303,7 +363,13 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       r.appendChild(n); r.appendChild(tm); r.appendChild(st); box.appendChild(r);
     });
   }
-  sessions(); setInterval(sessions, 30000);
+  function statusBar() {
+    var now = new Date(), h = now.getUTCHours() + now.getUTCMinutes() / 60, box = $("st-sess"); box.textContent = "";
+    SES.forEach(function (s) { var open = s[1] < s[2] ? h >= s[1] && h < s[2] : h >= s[1] || h < s[2];
+      var sp = document.createElement("span"); var d = document.createElement("i"); d.className = "dot" + (open ? " on" : ""); d.style.margin = "0"; sp.appendChild(d); sp.appendChild(document.createTextNode(s[0].replace(/^\S+\s/, ""))); box.appendChild(sp); });
+    $("st-clock").textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " · " + (Intl.DateTimeFormat().resolvedOptions().timeZone || "");
+  }
+  sessions(); setInterval(sessions, 30000); statusBar(); setInterval(statusBar, 1000);
   // ---------- alarms (price, cross, channel, % move, RSI, EMA cross) ----------
   var FEEDS = {
     XAUUSD: { src: "gold", k: "XAU", dp: 2, kl: "PAXGUSDT" }, XAGUSD: { src: "gold", k: "XAG", dp: 3 },
@@ -352,8 +418,19 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       var ok = res.filter(function (x) { return x.status === "fulfilled"; }).length;
       $("a-status").textContent = ok ? "● Live · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Offline, retrying…";
       $("a-status").style.color = ok ? "var(--up)" : "var(--down)";
-      showNow(); checkAlerts(); renderAlerts();
+      showNow(); checkAlerts(); renderAlerts(); renderWatch();
     });
+  }
+  var firstP = {};
+  function renderWatch() {
+    Object.keys(FEEDS).forEach(function (s) {
+      var el = document.querySelector('[data-px="' + s + '"]'), ch = document.querySelector('[data-ch="' + s + '"]'); if (!el || prices[s] == null) return;
+      var txt = fmtP(s, prices[s]); if (el.textContent !== txt && el.textContent !== "—") { var up = parseFloat(txt) > parseFloat(el.textContent); el.classList.remove("tu", "td"); void el.offsetWidth; el.classList.add(up ? "tu" : "td"); }
+      el.textContent = txt;
+      if (firstP[s] == null) firstP[s] = prices[s];
+      var pc = (prices[s] - firstP[s]) / firstP[s] * 100; if (Math.abs(pc) < 0.005) pc = 0; ch.textContent = (pc > 0 ? "+" : "") + pc.toFixed(2) + "%"; ch.style.color = pc > 0 ? "var(--up)" : pc < 0 ? "var(--down)" : "var(--muted)";
+    });
+    $("top-live").textContent = $("a-status").textContent;
   }
   function setP(s, v) { if (v == null || isNaN(v)) return; if (prices[s] != null && prices[s] !== v) prevPrices[s] = prices[s]; prices[s] = v; }
   // indicators from live candles
