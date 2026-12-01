@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Desk">
+<meta name="theme-color" content="#000000"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="PipDesk">
 <meta name="robots" content="noindex">
-<title>Trade Desk</title>
+<title>PipDesk</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -52,11 +52,18 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
 .trade small{color:var(--muted);display:block}.up{color:var(--up)}.down{color:var(--down)}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stats div{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:2px}.stats b{font:700 1.1rem var(--mono)}
 .note{font-size:.78rem;color:var(--muted)}
+.alert{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line)}
+.alert small{color:var(--muted);display:block}.alert.fired{opacity:.55}
+.ring{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px}
+.ring-in{background:var(--panel);border:1px solid var(--acc);border-radius:20px;padding:24px;max-width:360px;width:100%;display:grid;gap:12px;text-align:center}
+.ring .bell{font-size:3rem;animation:shake .5s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
+@media (prefers-reduced-motion:reduce){.ring .bell{animation:none}}
 </style></head><body>
 <div class="wrap">
   <div class="main">
     <header>
-      <div class="brand"><i aria-hidden="true"></i>Trade Desk</div>
+      <div class="brand"><i aria-hidden="true"></i>PipDesk</div>
       <div class="syms" id="syms"></div>
     </header>
     <div class="tfbar"><div class="tfs" id="tfs" role="group" aria-label="Timeframe"></div><button type="button" id="full" title="Full screen chart">⛶ Full screen</button></div>
@@ -69,6 +76,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       <button role="tab" aria-selected="false" data-tab="prop">🛡️ Rules</button>
       <button role="tab" aria-selected="false" data-tab="journal">📓 Journal</button>
       <button role="tab" aria-selected="false" data-tab="sessions">🕐 Sessions</button>
+      <button role="tab" aria-selected="false" data-tab="alerts">🔔 Alarms</button>
     </div>
 
     <section class="card" id="tab-risk">
@@ -116,6 +124,21 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       <p class="note">Your journal is saved on this device only.</p>
     </section>
 
+    <section class="card" id="tab-alerts" hidden>
+      <div class="row"><h2>Price alarms</h2><span class="muted num" id="a-status">Connecting…</span></div>
+      <form id="a-form" class="grid2">
+        <label>Symbol<select id="a-sym"></select></label>
+        <label>Live price<input id="a-now" readonly class="num" value="…"></label>
+        <label>Alarm when price is<select id="a-cond"><option value="above">Above or at</option><option value="below">Below or at</option></select></label>
+        <label>Price<input id="a-price" type="number" inputmode="decimal" step="any" required></label>
+        <label style="grid-column:1/-1">Note (optional)<input id="a-note" maxlength="60" placeholder="e.g. London high, check for entry"></label>
+        <button type="submit" class="primary" style="grid-column:1/-1">🔔 Set alarm</button>
+      </form>
+      <div class="list" id="a-list"></div>
+      <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" id="a-notify">📲 Allow notifications</button><button type="button" id="a-test">🔊 Test sound</button></div>
+      <p class="note">Alarms ring while PipDesk is open (keep the screen on, or keep it open in a tab on your computer). Gold, silver and crypto are near-live. Forex uses a free price feed that updates about every 30–60 seconds and can be a few pips off your broker's price.</p>
+    </section>
+
     <section class="card" id="tab-sessions" hidden>
       <h2>Market sessions <span class="muted" id="s-now"></span></h2>
       <div class="sess" id="sess"></div>
@@ -124,6 +147,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   </aside>
 </div>
 
+<div class="ring" id="ring" hidden role="alertdialog" aria-labelledby="ring-t"><div class="ring-in"><div class="bell" aria-hidden="true">🔔</div><h2 id="ring-t">Alarm</h2><p id="ring-d" class="num"></p><button type="button" class="primary" id="ring-stop">Stop alarm</button></div></div>
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script>
   // ---------- moved from the old link: bring the saved data along ----------
@@ -181,7 +205,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   document.querySelectorAll(".tabs button").forEach(function (t) {
     t.addEventListener("click", function () {
       document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
-      ["risk", "prop", "journal", "sessions"].forEach(function (n) { $("tab-" + n).hidden = n !== t.dataset.tab; });
+      ["risk", "prop", "journal", "sessions", "alerts"].forEach(function (n) { $("tab-" + n).hidden = n !== t.dataset.tab; });
       put("tab", t.dataset.tab);
     });
   });
@@ -265,6 +289,90 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     });
   }
   sessions(); setInterval(sessions, 30000);
+  // ---------- price alarms ----------
+  var FEEDS = {
+    XAUUSD: { src: "gold", k: "XAU", dp: 2 }, XAGUSD: { src: "gold", k: "XAG", dp: 3 },
+    BTCUSD: { src: "bin", k: "BTCUSDT", dp: 1 }, ETHUSD: { src: "bin", k: "ETHUSDT", dp: 2 },
+    EURUSD: { src: "fx", k: "EUR", inv: true, dp: 5 }, GBPUSD: { src: "fx", k: "GBP", inv: true, dp: 5 }, AUDUSD: { src: "fx", k: "AUD", inv: true, dp: 5 }, NZDUSD: { src: "fx", k: "NZD", inv: true, dp: 5 },
+    USDJPY: { src: "fx", k: "JPY", dp: 3 }, USDCHF: { src: "fx", k: "CHF", dp: 5 }, USDCAD: { src: "fx", k: "CAD", dp: 5 }
+  };
+  var prices = {}, alerts = get("alerts", []), fxAt = 0;
+  Object.keys(FEEDS).forEach(function (s) { var o = document.createElement("option"); o.value = o.textContent = s; $("a-sym").appendChild(o); });
+  $("a-sym").value = get("asym", "XAUUSD");
+  function fmtP(s, v) { return v == null ? "…" : Number(v).toFixed(FEEDS[s].dp); }
+  function fetchJSON(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+  function poll() {
+    var jobs = [], now = Date.now();
+    var golds = Object.keys(FEEDS).filter(function (s) { return FEEDS[s].src === "gold"; });
+    golds.forEach(function (s) { jobs.push(fetchJSON("https://api.gold-api.com/price/" + FEEDS[s].k).then(function (j) { prices[s] = j.price; })); });
+    jobs.push(fetchJSON("https://api.binance.com/api/v3/ticker/price?symbols=" + encodeURIComponent('["BTCUSDT","ETHUSDT"]')).then(function (a) {
+      a.forEach(function (x) { Object.keys(FEEDS).forEach(function (s) { if (FEEDS[s].k === x.symbol) prices[s] = parseFloat(x.price); }); });
+    }));
+    if (now - fxAt > 25000) { fxAt = now; jobs.push(fetchJSON("https://api.coinbase.com/v2/exchange-rates?currency=USD").then(function (j) {
+      var r = j.data.rates; Object.keys(FEEDS).forEach(function (s) { var f = FEEDS[s]; if (f.src === "fx" && r[f.k]) prices[s] = f.inv ? 1 / parseFloat(r[f.k]) : parseFloat(r[f.k]); });
+    })); }
+    Promise.allSettled(jobs).then(function (res) {
+      var ok = res.filter(function (x) { return x.status === "fulfilled"; }).length;
+      $("a-status").textContent = ok ? "● Live · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "Offline, retrying…";
+      $("a-status").style.color = ok ? "var(--up)" : "var(--down)";
+      showNow(); checkAlerts(); renderAlerts();
+    });
+  }
+  function showNow() { var s = $("a-sym").value; $("a-now").value = fmtP(s, prices[s]); if (!$("a-price").value && prices[s] != null) $("a-price").value = fmtP(s, prices[s]); }
+  $("a-sym").addEventListener("change", function () { put("asym", $("a-sym").value); $("a-price").value = ""; showNow(); });
+  function renderAlerts() {
+    var box = $("a-list"); box.textContent = "";
+    if (!alerts.length) { var e = document.createElement("p"); e.className = "muted"; e.textContent = "No alarms yet. Pick a symbol, enter a price and tap Set alarm."; box.appendChild(e); return; }
+    alerts.forEach(function (a) {
+      var d = document.createElement("div"); d.className = "alert" + (a.fired ? " fired" : "");
+      var p = prices[a.sym], info = document.createElement("div");
+      var b = document.createElement("b"); b.className = "num"; b.textContent = a.sym + " " + (a.cond === "above" ? "≥ " : "≤ ") + fmtP(a.sym, a.price);
+      var sm = document.createElement("small"); sm.className = "num";
+      sm.textContent = a.fired ? "✓ Rang at " + new Date(a.fired).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : (p != null ? "Now " + fmtP(a.sym, p) + " · " + fmtP(a.sym, Math.abs(a.price - p)) + " away" : "Waiting for price…");
+      info.appendChild(b); info.appendChild(sm);
+      if (a.note) { var n = document.createElement("small"); n.textContent = a.note; info.appendChild(n); }
+      var del = document.createElement("button"); del.type = "button"; del.textContent = "✕"; del.setAttribute("aria-label", "Delete alarm");
+      del.addEventListener("click", function () { alerts = alerts.filter(function (x) { return x.id !== a.id; }); put("alerts", alerts); renderAlerts(); });
+      d.appendChild(info); d.appendChild(del); box.appendChild(d);
+    });
+  }
+  function checkAlerts() {
+    var changed = false;
+    alerts.forEach(function (a) {
+      if (a.fired) return; var p = prices[a.sym]; if (p == null) return;
+      if ((a.cond === "above" && p >= a.price) || (a.cond === "below" && p <= a.price)) { a.fired = Date.now(); changed = true; ring(a, p); }
+    });
+    if (changed) put("alerts", alerts);
+  }
+  var actx = null, ringT = null;
+  function ac() { try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) {} return actx; }
+  function beep(at, f) { var c = ac(); if (!c) return; var o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.4, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.25); o.connect(g); g.connect(c.destination); o.start(at); o.stop(at + 0.3); }
+  function chime() { var c = ac(); if (!c) return; var t0 = c.currentTime + 0.05; [880, 1175, 1568].forEach(function (f, i) { beep(t0 + i * 0.18, f); }); }
+  function ring(a, p) {
+    var msg = a.sym + (a.cond === "above" ? " reached " : " dropped to ") + fmtP(a.sym, a.price) + " · now " + fmtP(a.sym, p) + (a.note ? "\n" + a.note : "");
+    $("ring-t").textContent = "🔔 " + a.sym + " alarm"; $("ring-d").textContent = msg; $("ring").hidden = false;
+    chime(); clearInterval(ringT); var n = 0; ringT = setInterval(function () { chime(); if (++n >= 20) stopRing(); }, 1500);
+    try { if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 600]); } catch (e) {}
+    try { if (window.Notification && Notification.permission === "granted") new Notification("🔔 " + a.sym + " alarm", { body: msg, tag: a.id }); } catch (e) {}
+    document.title = "🔔 " + a.sym + " alarm!";
+  }
+  function stopRing() { clearInterval(ringT); ringT = null; $("ring").hidden = true; document.title = "PipDesk"; }
+  $("ring-stop").addEventListener("click", stopRing);
+  $("a-form").addEventListener("submit", function (ev) {
+    ev.preventDefault(); ac();
+    var s = $("a-sym").value, pr = parseFloat($("a-price").value); if (!(pr > 0)) return;
+    var p = prices[s], cond = $("a-cond").value;
+    alerts.unshift({ id: "a" + Date.now(), sym: s, cond: cond, price: pr, note: $("a-note").value.trim(), created: Date.now(), fired: 0 });
+    put("alerts", alerts); $("a-note").value = ""; renderAlerts();
+    if (p != null && ((cond === "above" && p >= pr) || (cond === "below" && p <= pr))) checkAlerts();
+    renderAlerts();
+  });
+  $("a-test").addEventListener("click", function () { ac(); chime(); });
+  function notifyBtn() { var b = $("a-notify"); if (!window.Notification) { b.hidden = true; return; } if (Notification.permission === "granted") { b.textContent = "📲 Notifications on"; b.disabled = true; } }
+  $("a-notify").addEventListener("click", function () { ac(); try { Notification.requestPermission().then(notifyBtn); } catch (e) {} });
+  notifyBtn(); renderAlerts(); poll(); setInterval(poll, 8000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
 })();
+
 </script>
 </body></html>
