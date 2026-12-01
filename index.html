@@ -22,8 +22,17 @@ button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
 button.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .chart{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;height:62vh;min-height:420px}
-@media(min-width:1100px){.main{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-height:0}.chart{height:auto}}
+@media(min-width:1100px){.main{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:12px;min-height:0}.chart{height:auto}}
 #tv{width:100%;height:100%}
+.tfbar{display:flex;gap:8px;align-items:center}
+.tfs{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none;padding-bottom:2px}
+.tfs::-webkit-scrollbar{display:none}
+.tfs button{padding:6px 9px;font:600 .78rem ui-monospace,monospace;flex:none}
+#full{flex:none;padding:6px 10px;font-size:.8rem}
+.chart.fs{position:fixed;inset:0;z-index:50;height:100vh!important;border-radius:0;border:0}
+.chart.fs + .xfs, .xfs{display:none}
+.chart.fs ~ .xfs{display:block}
+.xfs{position:fixed;top:10px;right:10px;z-index:51}
 .side{display:grid;gap:12px;align-content:start}
 .tabs{display:flex;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px}
 .tabs button{flex:1;border:0;background:none;color:var(--muted);padding:9px 4px}
@@ -50,7 +59,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       <div class="brand"><i aria-hidden="true"></i>Trade Desk</div>
       <div class="syms" id="syms"></div>
     </header>
-    <div class="chart"><div id="tv"></div></div>
+    <div class="tfbar"><div class="tfs" id="tfs" role="group" aria-label="Timeframe"></div><button type="button" id="full" title="Full screen chart">⛶ Full screen</button></div>
+    <div class="chart" id="chartbox"><div id="tv"></div></div>
   </div>
 
   <aside class="side">
@@ -128,7 +138,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   function chart() {
     $("tv").textContent = "";
     if (!window.TradingView) { $("tv").textContent = "Chart couldn't load. Check your internet and reload."; return; }
-    new TradingView.widget({ container_id: "tv", autosize: true, symbol: cur, interval: get("tf", "15"), timezone: "Europe/Berlin", theme: "dark", style: "1", locale: "en",
+    new TradingView.widget({ container_id: "tv", autosize: true, symbol: cur, interval: get("tf", "15"),
+      watchlist: SYMS.map(function (s) { return s[1]; }), hotlist: true, show_popup_button: true, popup_width: "1200", popup_height: "800", hide_volume: false, hide_legend: false, range: "",  timezone: "Europe/Berlin", theme: "dark", style: "1", locale: "en",
       toolbar_bg: "#07080a", enable_publishing: false, allow_symbol_change: true, hide_side_toolbar: false, withdateranges: true, details: true, calendar: true, save_image: true, backgroundColor: "#07080a", gridColor: "rgba(255,255,255,0.04)" });
   }
   SYMS.forEach(function (s) {
@@ -136,6 +147,18 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     b.addEventListener("click", function () { cur = s[1]; put("sym", cur); document.querySelectorAll("#syms button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); chart(); var inst = INST.filter(function (i) { return i[0] === s[0]; })[0]; if (inst) { $("r-inst").value = inst[0]; calc(); } });
     $("syms").appendChild(b);
   });
+  // every TradingView timeframe the free chart supports
+  var TFS = [["1m","1"],["3m","3"],["5m","5"],["15m","15"],["30m","30"],["45m","45"],["1H","60"],["2H","120"],["3H","180"],["4H","240"],["1D","D"],["1W","W"],["1M","M"],["3M","3M"],["6M","6M"],["12M","12M"]];
+  TFS.forEach(function (f) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = f[0]; b.setAttribute("aria-pressed", get("tf", "15") === f[1] ? "true" : "false");
+    b.addEventListener("click", function () { put("tf", f[1]); document.querySelectorAll("#tfs button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); chart(); });
+    $("tfs").appendChild(b);
+  });
+  var xfs = document.createElement("button"); xfs.type = "button"; xfs.className = "xfs"; xfs.textContent = "✕ Exit full screen"; $("chartbox").after(xfs);
+  function fs(on) { $("chartbox").classList.toggle("fs", on); document.body.style.overflow = on ? "hidden" : ""; }
+  $("full").addEventListener("click", function () { fs(true); });
+  xfs.addEventListener("click", function () { fs(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") fs(false); });
   chart();
 
   // ---------- tabs ----------
