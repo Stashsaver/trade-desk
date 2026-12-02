@@ -195,7 +195,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
 #bw-ind{top:96px;left:70px;display:grid;gap:2px}#bw-ind b{font:700 .8rem var(--font);padding:4px 8px 6px;color:var(--muted)}
 .bw-chk{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:5px;cursor:pointer;font:500 .85rem var(--font)}.bw-chk:hover{background:rgba(255,255,255,.06)}.bw-chk span{padding-left:7px}
 #bw-ctx button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:0;color:#d1d4dc;padding:8px 10px;border-radius:5px;font:500 .85rem var(--font);cursor:pointer}
-#bw-ctx button:hover{background:rgba(41,98,255,.18)}#bw-ctx kbd{margin-left:auto;color:var(--muted);font:500 .7rem var(--mono)}
+#bw-ctx button:hover,#bw-psm button:hover{background:rgba(41,98,255,.18)}
+#bw-psm{min-width:210px}#bw-psm button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:0;color:#d1d4dc;padding:9px 10px;border-radius:5px;font:500 .86rem var(--font);cursor:pointer}.ps-chk{width:14px;color:#5b8cff;font-weight:700}#bw-ctx kbd{margin-left:auto;color:var(--muted);font:500 .7rem var(--mono)}
 @keyframes bwpop{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:820px){.bw-tools{width:40px}.bw-tools button{width:32px;height:32px}.hide-s{display:none}.bw-ohlc{display:block;margin-left:0;font-size:.68rem}.bw-ohlc i{margin-right:3px}.bw-sel{top:auto;bottom:60px;flex-wrap:wrap;max-width:94%;justify-content:center}#bw-ind{left:12px;top:110px}}
 .tv-cd-menu{position:absolute;right:68px;top:138px;z-index:7;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.55)}.tv-cd-menu button{padding:7px 10px;font:600 .8rem var(--mono)}.tv-cd-menu button[aria-pressed="true"]{background:rgba(59,130,246,.16)}@media(max-width:820px){.tv-cd-menu{top:auto;bottom:126px;right:60px}}
@@ -1314,8 +1315,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     var TSEC = { "1": 60, "3": 180, "5": 300, "15": 900, "30": 1800, "45": 2700, "60": 3600, "120": 7200, "180": 10800, "240": 14400, "D": 86400, "W": 604800, "M": 2629800, "3M": 7889400, "6M": 15778800, "12M": 31557600 };
     var TFL = { "1": "1m", "3": "3m", "5": "5m", "15": "15m", "30": "30m", "45": "45m", "60": "1H", "120": "2H", "180": "3H", "240": "4H", "D": "1D", "W": "1W", "M": "1M", "3M": "3M", "6M": "6M", "12M": "12M" };
     var COLORS = ["#2962ff", "#f23645", "#089981", "#f5c86b", "#e5e7eb", "#a855f7", "#f97316"];
-    var IND_LIST = [["vol", "Volume"], ["ema20", "EMA 20"], ["ema50", "EMA 50"], ["ema200", "EMA 200"], ["sma20", "SMA 20"], ["sma50", "SMA 50"], ["bb", "Bollinger Bands 20, 2"], ["vwap", "VWAP (daily)"], ["rsi", "RSI 14"]];
-    var IND_COL = { ema20: "#f5c86b", ema50: "#60a5fa", ema200: "#f472b6", sma20: "#a3e635", sma50: "#fb923c", vwap: "#c084fc", rsi: "#a855f7" };
+    var IND_LIST = [["vol", "Volume"], ["ema20", "EMA 20"], ["ema50", "EMA 50"], ["ema200", "EMA 200"], ["sma20", "SMA 20"], ["sma50", "SMA 50"], ["bb", "Bollinger Bands 20, 2"], ["vwap", "VWAP (daily)"], ["zz", "Zig Zag (auto swings)"], ["rsi", "RSI 14"]];
+    var IND_COL = { ema20: "#f5c86b", ema50: "#60a5fa", ema200: "#f472b6", sma20: "#a3e635", sma50: "#fb923c", vwap: "#c084fc", zz: "#f5c86b", rsi: "#a855f7" };
     var TOOLS = [
       ["cursor", "Cursor (Esc)", '<path d="M6 3l12 9-5.5 1.2L16 19l-2.4 1.1-2.6-5.7L7 18z" fill="currentColor"/>'],
       ["trend", "Trend line (Alt+T)", '<path d="M4 19L20 5" stroke="currentColor" stroke-width="1.8"/><circle cx="4" cy="19" r="2.2" fill="currentColor"/><circle cx="20" cy="5" r="2.2" fill="currentColor"/>'],
@@ -1326,6 +1327,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       ["fib", "Fib retracement (Alt+F)", '<path d="M3 5h18M3 9.5h18M3 14h18M3 19h18" stroke="currentColor" stroke-width="1.4"/><path d="M4 19L20 5" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>'],
       ["long", "Long position", '<rect x="4" y="4" width="16" height="8" fill="#089981" fill-opacity=".55"/><rect x="4" y="12" width="16" height="7" fill="#f23645" fill-opacity=".55"/><path d="M4 12h16" stroke="currentColor" stroke-width="1.4"/>'],
       ["short", "Short position", '<rect x="4" y="5" width="16" height="7" fill="#f23645" fill-opacity=".55"/><rect x="4" y="12" width="16" height="8" fill="#089981" fill-opacity=".55"/><path d="M4 12h16" stroke="currentColor" stroke-width="1.4"/>'],
+      ["zigzag", "Zigzag / path (click each point, double-click to finish)", '<path d="M3 17l5-9 5 7 4-8 4 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="3" cy="17" r="1.8" fill="currentColor"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/><circle cx="13" cy="15" r="1.8" fill="currentColor"/><circle cx="17" cy="7" r="1.8" fill="currentColor"/><circle cx="21" cy="12" r="1.8" fill="currentColor"/>'],
       ["text", "Text", '<path d="M5 6h14M12 6v13" stroke="currentColor" stroke-width="2"/>'],
       ["measure", "Measure (Shift + drag)", '<path d="M4 18L18 4l2 2L6 20z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 14l1.5 1.5M11 11l1.5 1.5M14 8l1.5 1.5" stroke="currentColor" stroke-width="1.3"/>']
     ];
@@ -1336,7 +1338,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     var box = document.createElement("div"); box.id = "bw"; box.className = "bw"; box.hidden = true;
     box.innerHTML = '<div class="bw-top"><select id="bw-tf" aria-label="Timeframe"></select><button type="button" id="bw-ind-b" class="bw-tb">ƒx <span class="hide-s">Indicators</span></button><select id="bw-type" aria-label="Chart type"><option value="1">Candles</option><option value="9">Hollow</option><option value="8">Heikin Ashi</option><option value="0">Bars</option><option value="2">Line</option><option value="3">Area</option><option value="10">Baseline</option></select><span class="grow"></span><button type="button" class="bw-tb" id="bw-undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="bw-tb" id="bw-shot" title="Screenshot" aria-label="Save screenshot">📷</button></div>' +
       '<div class="bw-main"><div class="bw-tools" id="bw-tools" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical"></div><div class="bw-area" id="bw-area"><div class="bw-legend" id="bw-legend"></div><svg class="bw-svg" id="bw-svg"></svg><div class="bw-cd" id="bw-cd" hidden></div><button type="button" class="bw-plus" id="bw-plus" hidden aria-label="Add alert or line at this price">+</button><div class="bw-sel" id="bw-sel" hidden></div><div class="bw-msg" id="bw-msg" hidden></div><div class="bw-apop" id="bw-apop" hidden role="dialog" aria-label="Alert"></div><button type="button" class="bw-auto" id="bw-auto" title="Auto-fit prices (double-click the price numbers also works)">A</button></div></div>' +
-      '<div class="bw-menu" id="bw-ind" hidden></div><div class="bw-menu" id="bw-ctx" hidden role="menu"></div>';
+      '<div class="bw-menu" id="bw-ind" hidden></div><div class="bw-menu" id="bw-ctx" hidden role="menu"></div><div class="bw-menu" id="bw-psm" hidden role="menu" aria-label="Price scale"></div>';
     $("chartbox").appendChild(box);
     var tfSel = $("bw-tf");
     TFS.forEach(function (f) { var o = document.createElement("option"); o.value = f[1]; o.textContent = f[0]; tfSel.appendChild(o); });
@@ -1360,7 +1362,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     function setTool(t) {
       BW.tool = t; BW.draft = null; document.querySelectorAll("#bw-tools [data-tool]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tool === t)); });
       $("bw-area").classList.toggle("drawing", t !== "cursor");
-      if (t !== "cursor") { BW.sel = null; selBar(); msg({ trend: "Click two points (or drag) to draw a trend line", hline: "Click a price to place a horizontal line", ray: "Click where the ray should start", vline: "Click a time to place a vertical line", rect: "Click two corners (or drag)", fib: "Click the swing start, then the swing end", long: "Click your entry price", short: "Click your entry price", text: "Click where the text should go", measure: "Click two points (or drag) to measure" }[t]); }
+      if (t !== "cursor") { BW.sel = null; selBar(); msg({ trend: "Click two points (or drag) to draw a trend line", hline: "Click a price to place a horizontal line", ray: "Click where the ray should start", vline: "Click a time to place a vertical line", rect: "Click two corners (or drag)", fib: "Click the swing start, then the swing end", long: "Click your entry price", short: "Click your entry price", text: "Click where the text should go", measure: "Click two points (or drag) to measure", zigzag: "Click each point. Double-click, tap the last point again or press Enter to finish" }[t]); }
       BW.sig = "";
     }
     var msgT = 0; function msg(t) { var m = $("bw-msg"); m.textContent = t; m.hidden = false; clearTimeout(msgT); msgT = setTimeout(function () { m.hidden = true; }, 3200); }
@@ -1455,7 +1457,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       o.timeScale = Object.assign({}, o.timeScale, { rightOffset: 8, barSpacing: 8, timeVisible: true, secondsVisible: false,
         tickMarkFormatter: function (t, type) { var d = new Date(t * 1000); return type === 0 ? String(d.getFullYear()) : type === 1 ? d.toLocaleString("en-GB", { month: "short" }) : type === 2 ? String(d.getDate()) : d.toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }); } });
       o.localization = { locale: "en-US", timeFormatter: function (t) { return fmtTime(t, true); }, priceFormatter: function (p) { return fp(p); } };
-      o.rightPriceScale = Object.assign({}, o.rightPriceScale, { scaleMargins: { top: 0.08, bottom: BW.indOn && BW.indOn.rsi ? 0.3 : 0.12 } });
+      o.rightPriceScale = Object.assign({}, o.rightPriceScale, { mode: get("bwlog", false) ? 1 : 0, scaleMargins: { top: 0.08, bottom: BW.indOn && BW.indOn.rsi ? 0.3 : 0.12 } });
       o.handleScroll = { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true }; o.handleScale = { axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: { time: true, price: true }, mouseWheel: true, pinch: true };
       o.kineticScroll = { touch: true, mouse: false };
       return o;
@@ -1561,6 +1563,14 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       if (on.bb) { var m = sma(closes, 20), up = [], lo = []; for (var i = 0; i < closes.length; i++) { if (m[i] == null) { up.push(null); lo.push(null); continue; } var s2 = 0; for (var j = i - 19; j <= i; j++) s2 += Math.pow(closes[j] - m[i], 2); var sd = Math.sqrt(s2 / 20); up.push(m[i] + 2 * sd); lo.push(m[i] - 2 * sd); }
         lineSeries("bbm", "#f59e0b").setData(T(m)); lineSeries("bbu", "#2962ff").setData(T(up)); lineSeries("bbl", "#2962ff").setData(T(lo)); }
       if (on.vwap) { var pv = 0, vv = 0, day = null, out = bars.map(function (b) { var d = Math.floor(b.time / 86400); if (d !== day) { day = d; pv = 0; vv = 0; } var tp = (b.high + b.low + b.close) / 3, v = b.volume || 1; pv += tp * v; vv += v; return pv / vv; }); lineSeries("vwap", IND_COL.vwap).setData(T(out)); }
+      if (on.zz) { var dep = 5, piv = [], n = bars.length;
+        for (var zi = dep; zi < n - 1; zi++) { var hi = true, lo = true; for (var zj = Math.max(0, zi - dep); zj <= Math.min(n - 1, zi + dep); zj++) { if (zj === zi) continue; if (bars[zj].high > bars[zi].high) hi = false; if (bars[zj].low < bars[zi].low) lo = false; }
+          [[hi, "H", bars[zi].high], [lo, "L", bars[zi].low]].forEach(function (c) { if (!c[0]) return; var last = piv[piv.length - 1];
+            if (last && last.k === c[1]) { if ((c[1] === "H" && c[2] > last.v) || (c[1] === "L" && c[2] < last.v)) { last.v = c[2]; last.t = bars[zi].time; } }
+            else if (!last || last.t !== bars[zi].time) piv.push({ k: c[1], v: c[2], t: bars[zi].time }); }); }
+        var lb = bars[n - 1], lp = piv[piv.length - 1]; if (lp && lp.t !== lb.time) piv.push({ k: "", v: lp.k === "H" ? lb.low : lb.high, t: lb.time });
+        if (!BW.ind.zz) BW.ind.zz = BW.chart.addLineSeries({ color: IND_COL.zz, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
+        BW.ind.zz.setData(piv.map(function (q) { return { time: q.t, value: q.v }; })); }
       if (on.rsi) { var r = rsi(closes, 14), ser = lineSeries("rsi", IND_COL.rsi, "rsi"); BW.chart.priceScale("rsi").applyOptions({ scaleMargins: { top: 0.78, bottom: 0.03 }, borderVisible: false }); ser.setData(bars.map(function (b, i) { return r[i] == null ? { time: b.time } : { time: b.time, value: r[i] }; }));
         if (!BW.rsiLines) BW.rsiLines = [ser.createPriceLine({ price: 70, color: "rgba(168,85,247,.5)", lineStyle: 2, lineWidth: 1, axisLabelVisible: false }), ser.createPriceLine({ price: 30, color: "rgba(168,85,247,.5)", lineStyle: 2, lineWidth: 1, axisLabelVisible: false })]; } else BW.rsiLines = null;
       if (!quiet) { BW.chart.priceScale("right").applyOptions({ scaleMargins: { top: 0.08, bottom: on.rsi ? 0.3 : on.vol ? 0.12 : 0.06 } }); legend(null); }
@@ -1655,7 +1665,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
         var d = list[i], P = d.pts.map(function (p) { return [X(p.t), Y(p.p)]; }); if (P.some(function (q) { return q[0] == null || q[1] == null; })) continue;
         if (d.id === BW.sel) { var hs = handles(d); for (var k = 0; k < hs.length; k++) if (Math.hypot(hs[k][0] - x, hs[k][1] - y) < 10) return { d: d, h: k }; }
         var near = false;
-        if (d.type === "trend" || d.type === "measure") near = distSeg(x, y, P[0][0], P[0][1], P[1][0], P[1][1]) < 6;
+        if (d.type === "zigzag") { for (var zk = 0; zk < P.length - 1; zk++) if (distSeg(x, y, P[zk][0], P[zk][1], P[zk + 1][0], P[zk + 1][1]) < 6) near = true; }
+        else if (d.type === "trend" || d.type === "measure") near = distSeg(x, y, P[0][0], P[0][1], P[1][0], P[1][1]) < 6;
         else if (d.type === "hline") near = Math.abs(y - P[0][1]) < 6;
         else if (d.type === "ray") near = Math.abs(y - P[0][1]) < 6 && x >= P[0][0] - 6;
         else if (d.type === "vline") near = Math.abs(x - P[0][0]) < 6;
@@ -1680,6 +1691,12 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       if (tool !== "cursor") {
         e.preventDefault(); e.stopPropagation(); lockChart(true); try { area.setPointerCapture(e.pointerId); } catch (x) {}
         var pt = ptAt(q.x, q.y, true); if (!pt) return;
+        if (tool === "zigzag") {
+          if (!BW.draft) { BW.draft = { type: "zigzag", zig: true, pts: [pt, Object.assign({}, pt)] }; BW.sig = ""; return; }
+          var fixed = BW.draft.pts[BW.draft.pts.length - 2], fx = X(fixed.t), fy = Y(fixed.p);
+          if (e.detail >= 2 || (fx != null && Math.hypot(fx - q.x, fy - q.y) < 10)) { finishZig(); return; }
+          BW.draft.pts[BW.draft.pts.length - 1] = pt; BW.draft.pts.push(Object.assign({}, pt)); BW.sig = ""; return;
+        }
         if (BW.draft && BW.draft.wait) { BW.draft.pts[1] = pt; finishDraft(); return; }
         if (tool === "hline" || tool === "ray" || tool === "vline") { addDrawing({ type: tool, pts: [pt] }); setTool("cursor"); lockChart(false); return; }
         if (tool === "long" || tool === "short") { posAt(tool, pt); setTool("cursor"); lockChart(false); return; }
@@ -1698,7 +1715,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     ["mousedown", "touchstart"].forEach(function (ev) { area.addEventListener(ev, function (e) { if (BW.drag || (BW.draft && !BW.draft.wait) || BW.tool !== "cursor") e.stopPropagation(); }, { capture: true, passive: true }); });
     area.addEventListener("pointermove", function (e) {
       if (!BW.chart) return; var q = evPt(e);
-      if (BW.draft) { var pt = ptAt(q.x, q.y, true); if (pt) { BW.draft.pts[1] = pt; BW.sig = ""; } return; }
+      if (BW.draft) { var pt = ptAt(q.x, q.y, true); if (pt) { BW.draft.pts[BW.draft.zig ? BW.draft.pts.length - 1 : 1] = pt; BW.sig = ""; } return; }
       if (BW.drag) {
         if (Math.abs(q.x - BW.drag.x0) + Math.abs(q.y - BW.drag.y0) > 3) BW.drag.moved = true; if (!BW.drag.moved) return;
         if (BW.drag.alert) { var p = BW.series.coordinateToPrice(q.y); if (p == null) return; p = +fp(p); var a = BW.drag.alert.a; if (BW.drag.alert.k) a.price2 = p; else a.price = p; alertLines(); return; }
@@ -1714,7 +1731,9 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       }
       if (BW.tool === "cursor") { var over = q.x < paneW() && q.y < areaH() && (alertHit(q.y) || hit(q.x, q.y)); area.classList.toggle("grab", !!over); }
     });
+    function finishZig() { var d = BW.draft; BW.draft = null; lockChart(false); if (!d) return; var pts = d.pts.slice(0, -1); if (pts.length >= 2) addDrawing({ type: "zigzag", pts: pts }); setTool("cursor"); BW.sig = ""; }
     function endPtr(e) {
+      if (BW.draft && BW.draft.zig) { lockChart(false); return; }
       if (BW.draft) {
         var q = evPt(e), moved = Math.abs(q.x - BW.draft.x0) + Math.abs(q.y - BW.draft.y0) > 6;
         if (!moved && !BW.draft.wait) { BW.draft.wait = true; lockChart(false); msg("Now click the second point"); return; }
@@ -1728,7 +1747,26 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       if (d.measureOnly) { BW.measure = d.pts; setTool("cursor"); BW.sig = ""; return; }
       addDrawing({ type: d.type, pts: d.pts }); setTool("cursor");
     }
-    area.addEventListener("pointerup", endPtr); area.addEventListener("pointercancel", function () { BW.drag = null; if (BW.draft && !BW.draft.wait) BW.draft = null; lockChart(false); BW.sig = ""; });
+    area.addEventListener("pointerup", endPtr);
+    // click on the price numbers → scale menu (Invert, Log, Auto-fit), like TradingView
+    var psDown = null, psT = 0;
+    area.addEventListener("pointerdown", function (e) { if (!BW.chart) return; var q = evPt(e); psDown = q.x > paneW() && q.y < areaH() ? { x: e.clientX, y: e.clientY, t: Date.now() } : null; }, true);
+    area.addEventListener("pointerup", function (e) {
+      if (!psDown) return; var d = psDown; psDown = null;
+      if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 4 || Date.now() - d.t > 500) return;
+      clearTimeout(psT); var cx = e.clientX, cy = e.clientY; psT = setTimeout(function () { psMenu(cx, cy); }, 230);
+    });
+    area.addEventListener("dblclick", function () { clearTimeout(psT); $("bw-psm").hidden = true; });
+    function psMenu(x, y) {
+      var m = $("bw-psm"), ps = BW.chart.priceScale("right").options(); m.textContent = "";
+      function item(on, ic, t, fn) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitemcheckbox"); b.setAttribute("aria-checked", String(!!on)); b.innerHTML = '<span class="ps-chk" aria-hidden="true">' + (on ? "✓" : "") + '</span><span aria-hidden="true">' + ic + '</span><span></span>'; b.children[2].textContent = t; b.addEventListener("click", function (ev) { ev.stopPropagation(); m.hidden = true; fn(); }); m.appendChild(b); }
+      item(!!chartStyle().inv, "⇅", "Invert scale", function () { saveStyle({ inv: !chartStyle().inv }); msg(chartStyle().inv ? "⇅ Chart inverted" : "Chart back to normal"); });
+      item(ps.mode === 1, "📐", "Logarithmic scale", function () { var lg = !get("bwlog", false); put("bwlog", lg); BW.chart.priceScale("right").applyOptions({ mode: lg ? 1 : 0 }); BW.sig = ""; });
+      item(ps.autoScale !== false, "↕", "Auto-fit prices", function () { BW.chart.priceScale("right").applyOptions({ autoScale: true }); BW.sig = ""; });
+      item(false, "⟲", "Reset chart view", function () { BW.chart.priceScale("right").applyOptions({ autoScale: true }); BW.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, BW.bars.length - 120), to: BW.bars.length + 8 }); BW.sig = ""; });
+      m.hidden = false; m.style.left = Math.max(8, Math.min(x - m.offsetWidth - 6, innerWidth - m.offsetWidth - 8)) + "px"; m.style.top = Math.max(8, Math.min(y - 10, innerHeight - m.offsetHeight - 8)) + "px";
+    }
+    document.addEventListener("pointerdown", function (e) { if (!e.target.closest("#bw-psm")) $("bw-psm").hidden = true; }, true); area.addEventListener("pointercancel", function () { BW.drag = null; if (BW.draft && !BW.draft.wait) BW.draft = null; lockChart(false); BW.sig = ""; });
     area.addEventListener("contextmenu", function (e) { if (!BW.chart) return; e.preventDefault(); var q = evPt(e), p = BW.series.coordinateToPrice(q.y); if (p != null) ctxMenu(e.clientX, e.clientY, p); });
     area.addEventListener("mouseleave", function () { area.classList.remove("grab"); if (!BW.plusHold) $("bw-plus").hidden = true; });
     area.addEventListener("dblclick", function (e) { var q = evPt(e), h = hit(q.x, q.y); if (h && h.d.type === "text") editText(h.d); });
@@ -1751,6 +1789,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     document.addEventListener("keydown", function (e) {
       if (box.hidden || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || "") || (document.getElementById("adlg") && !$("adlg").hidden)) return;
       if ((e.key === "Delete" || e.key === "Backspace") && BW.sel) { e.preventDefault(); delSel(); }
+      else if ((e.key === "Escape" || e.key === "Enter") && BW.draft && BW.draft.zig) { e.preventDefault(); finishZig(); }
       else if (e.key === "Escape") { BW.draft = null; BW.measure = null; setTool("cursor"); BW.sel = null; selBar(); }
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
       else if (e.altKey && !e.shiftKey) { var k = { KeyT: "trend", KeyH: "hline", KeyJ: "ray", KeyV: "vline", KeyF: "fib" }[e.code]; if (k) { e.preventDefault(); if (k === "hline" && BW.hover && BW.plusP != null) addDrawing({ type: "hline", pts: [{ t: l2t(BW.bars.length - 1), p: +fp(BW.plusP) }] }); else setTool(k); } }
@@ -1779,7 +1818,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       var P = d.pts.map(function (p) { return [X(p.t), Y(p.p)]; }); if (P.some(function (q) { return q[0] == null || q[1] == null; })) return "";
       var c = d.color || "#2962ff", w = d.w || 2, da = d.dash ? ' stroke-dasharray="6 4"' : "", s = "";
       function lab(x, y, t, col, anchor) { var tw = t.length * 6.6 + 10; var lx = anchor === "end" ? x - tw : x; return '<rect x="' + lx + '" y="' + (y - 9) + '" width="' + tw + '" height="18" rx="3" fill="' + col + '"/><text x="' + (lx + 5) + '" y="' + (y + 4) + '" fill="#fff" font-size="11" font-family="JetBrains Mono,monospace">' + esc(t) + '</text>'; }
-      if (d.type === "trend") s = '<line x1="' + P[0][0] + '" y1="' + P[0][1] + '" x2="' + P[1][0] + '" y2="' + P[1][1] + '" stroke="' + c + '" stroke-width="' + w + '"' + da + ' stroke-linecap="round"/>';
+      if (d.type === "zigzag") { s = '<polyline points="' + P.map(function (q) { return q[0] + "," + q[1]; }).join(" ") + '" fill="none" stroke="' + c + '" stroke-width="' + w + '"' + da + ' stroke-linejoin="round" stroke-linecap="round"/>' + P.map(function (q) { return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="2.6" fill="' + c + '"/>'; }).join(""); }
+      else if (d.type === "trend") s = '<line x1="' + P[0][0] + '" y1="' + P[0][1] + '" x2="' + P[1][0] + '" y2="' + P[1][1] + '" stroke="' + c + '" stroke-width="' + w + '"' + da + ' stroke-linecap="round"/>';
       else if (d.type === "hline") s = '<line x1="0" y1="' + P[0][1] + '" x2="' + W + '" y2="' + P[0][1] + '" stroke="' + c + '" stroke-width="' + w + '"' + da + '/>' + lab(W - 2, P[0][1], fp(d.pts[0].p), c, "end");
       else if (d.type === "ray") s = '<line x1="' + P[0][0] + '" y1="' + P[0][1] + '" x2="' + W + '" y2="' + P[0][1] + '" stroke="' + c + '" stroke-width="' + w + '"' + da + '/><circle cx="' + P[0][0] + '" cy="' + P[0][1] + '" r="3" fill="' + c + '"/>' + lab(W - 2, P[0][1], fp(d.pts[0].p), c, "end");
       else if (d.type === "vline") s = '<line x1="' + P[0][0] + '" y1="0" x2="' + P[0][0] + '" y2="' + H + '" stroke="' + c + '" stroke-width="' + w + '"' + da + '/>' + lab(P[0][0] + 4, H - 12, fmtTime(d.pts[0].t, true), c);
