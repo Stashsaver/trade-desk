@@ -157,6 +157,13 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
 @media (prefers-reduced-motion:reduce){.ring .bell{animation:none}}
 #tab-watch{padding-bottom:6px}#tab-alerts{border-top:1px solid var(--line);padding-top:14px}.side #tab-alerts > .row:first-child > h2.al-h{display:block!important;font-size:.95rem}
 /* Blackwick own chart */
+.bw-apop{position:absolute;z-index:7;display:flex;align-items:center;gap:4px;padding:5px;background:#1e222d;border:1px solid #f5c86b;border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.55);animation:bwfade .15s ease-out;max-width:calc(100% - 20px);flex-wrap:wrap}
+.bw-apop-t{font:600 .78rem var(--font);color:#f5c86b;padding:0 6px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bw-apop button{border:0;border-radius:6px;background:rgba(255,255,255,.06);color:#d1d4dc;font:600 .8rem var(--font);padding:8px 10px;cursor:pointer}.bw-apop button:hover{background:rgba(255,255,255,.12)}
+.bw-apop button.del{background:rgba(242,54,69,.18);color:#ff6b78}.bw-apop button.del:hover{background:#f23645;color:#fff}
+.bw-auto{position:absolute;z-index:5;width:24px;height:22px;border:1px solid var(--line);border-radius:4px;background:#1e222d;color:#8b93a1;font:700 11px var(--mono);cursor:pointer;padding:0}
+.bw-auto[aria-pressed="true"]{color:#5b8cff;border-color:#2962ff}
+@keyframes bwfade{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
 .bw{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);z-index:3}
 .bw-top{display:flex;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid var(--line);background:var(--panel);min-height:40px}
 .bw-top select,.bw-tb{width:auto;flex:none;white-space:nowrap;background:transparent;color:var(--fg);border:1px solid transparent;border-radius:6px;padding:6px 8px;font:600 .82rem var(--font);cursor:pointer}
@@ -1328,7 +1335,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     // ---------- DOM ----------
     var box = document.createElement("div"); box.id = "bw"; box.className = "bw"; box.hidden = true;
     box.innerHTML = '<div class="bw-top"><select id="bw-tf" aria-label="Timeframe"></select><button type="button" id="bw-ind-b" class="bw-tb">ƒx <span class="hide-s">Indicators</span></button><select id="bw-type" aria-label="Chart type"><option value="1">Candles</option><option value="9">Hollow</option><option value="8">Heikin Ashi</option><option value="0">Bars</option><option value="2">Line</option><option value="3">Area</option><option value="10">Baseline</option></select><span class="grow"></span><button type="button" class="bw-tb" id="bw-undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="bw-tb" id="bw-shot" title="Screenshot" aria-label="Save screenshot">📷</button></div>' +
-      '<div class="bw-main"><div class="bw-tools" id="bw-tools" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical"></div><div class="bw-area" id="bw-area"><div class="bw-legend" id="bw-legend"></div><svg class="bw-svg" id="bw-svg"></svg><div class="bw-cd" id="bw-cd" hidden></div><button type="button" class="bw-plus" id="bw-plus" hidden aria-label="Add alert or line at this price">+</button><div class="bw-sel" id="bw-sel" hidden></div><div class="bw-msg" id="bw-msg" hidden></div></div></div>' +
+      '<div class="bw-main"><div class="bw-tools" id="bw-tools" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical"></div><div class="bw-area" id="bw-area"><div class="bw-legend" id="bw-legend"></div><svg class="bw-svg" id="bw-svg"></svg><div class="bw-cd" id="bw-cd" hidden></div><button type="button" class="bw-plus" id="bw-plus" hidden aria-label="Add alert or line at this price">+</button><div class="bw-sel" id="bw-sel" hidden></div><div class="bw-msg" id="bw-msg" hidden></div><div class="bw-apop" id="bw-apop" hidden role="dialog" aria-label="Alert"></div><button type="button" class="bw-auto" id="bw-auto" title="Auto-fit prices (double-click the price numbers also works)">A</button></div></div>' +
       '<div class="bw-menu" id="bw-ind" hidden></div><div class="bw-menu" id="bw-ctx" hidden role="menu"></div>';
     $("chartbox").appendChild(box);
     var tfSel = $("bw-tf");
@@ -1449,7 +1456,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
         tickMarkFormatter: function (t, type) { var d = new Date(t * 1000); return type === 0 ? String(d.getFullYear()) : type === 1 ? d.toLocaleString("en-GB", { month: "short" }) : type === 2 ? String(d.getDate()) : d.toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false }); } });
       o.localization = { locale: "en-US", timeFormatter: function (t) { return fmtTime(t, true); }, priceFormatter: function (p) { return fp(p); } };
       o.rightPriceScale = Object.assign({}, o.rightPriceScale, { scaleMargins: { top: 0.08, bottom: BW.indOn && BW.indOn.rsi ? 0.3 : 0.12 } });
-      o.handleScroll = { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false }; o.handleScale = { axisPressedMouseMove: true, mouseWheel: true, pinch: true };
+      o.handleScroll = { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: true }; o.handleScale = { axisPressedMouseMove: { time: true, price: true }, axisDoubleClickReset: { time: true, price: true }, mouseWheel: true, pinch: true };
       o.kineticScroll = { touch: true, mouse: false };
       return o;
     }
@@ -1613,7 +1620,17 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       });
     }
     window.__bwAlerts = function () { alertLines(); };
-    function alertHit(y) { var hit = null; alerts.forEach(function (a) { if (a.sym !== BW.sym || a.done || a.off || a.price == null || a.type.indexOf("pct") === 0 || IND[a.type]) return; [a.price, a.price2].forEach(function (pr, k) { if (pr == null) return; var yy = Y(pr); if (yy != null && Math.abs(yy - y) <= 5) hit = { a: a, k: k }; }); }); return hit; }
+    function alertHit(y, tol) { tol = tol || 5; var hit = null; alerts.forEach(function (a) { if (a.sym !== BW.sym || a.done || a.off || a.price == null || a.type.indexOf("pct") === 0 || IND[a.type]) return; [a.price, a.price2].forEach(function (pr, k) { if (pr == null) return; var yy = Y(pr); if (yy != null && Math.abs(yy - y) <= tol) hit = { a: a, k: k }; }); }); return hit; }
+    function alertPop(a, y) {
+      var m = $("bw-apop"); m.textContent = "";
+      var t = document.createElement("div"); t.className = "bw-apop-t"; t.textContent = "🔔 " + (a.name || describe(a)); m.appendChild(t);
+      function b(txt, cls, fn) { var x = document.createElement("button"); x.type = "button"; x.className = cls || ""; x.textContent = txt; x.addEventListener("click", function (e) { e.stopPropagation(); m.hidden = true; fn(); }); m.appendChild(x); }
+      b("🗑 Delete", "del", function () { alerts = alerts.filter(function (x) { return x.id !== a.id; }); put("alerts", alerts); renderAlerts(); if (typeof acLines === "function") acLines(); msg("🗑 Alert deleted"); });
+      b(a.off ? "▶ Start" : "⏸ Stop", "", function () { a.off = !a.off; put("alerts", alerts); renderAlerts(); if (typeof acLines === "function") acLines(); msg(a.off ? "Alert stopped" : "Alert running"); });
+      b("✎ Edit", "", function () { openDlg({ edit: a }); });
+      m.hidden = false; m.style.top = Math.max(6, Math.min(y - 20, areaH() - 60)) + "px"; m.style.right = (BW.chart.priceScale("right").width() + 30) + "px";
+    }
+    document.addEventListener("pointerdown", function (e) { if (!e.target.closest("#bw-apop")) $("bw-apop").hidden = true; }, true);
 
     // ---------- drawings: create / hit-test / drag ----------
     function addDrawing(d) { pushUndo(); d.id = "d" + Date.now() + Math.floor(Math.random() * 1000); d.color = d.color || (d.type === "fib" ? "#f5c86b" : "#2962ff"); d.w = d.w || 2; var l = drawings(); l.push(d); saveDrawings(l); BW.sel = d.id; selBar(); BW.sig = ""; return d; }
@@ -1656,7 +1673,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     var area = $("bw-area");
     function evPt(e) { var r = area.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
     area.addEventListener("pointerdown", function (e) {
-      if (!BW.chart || !BW.bars.length || e.target.closest(".bw-plus,.bw-sel,.bw-legend button")) return;
+      if (!BW.chart || !BW.bars.length || e.target.closest(".bw-plus,.bw-sel,.bw-apop,.bw-auto,.bw-legend button")) return;
       var q = evPt(e); if (q.x > paneW() || q.y > areaH()) return;
       $("bw-ctx").hidden = true; $("bw-ind").hidden = true;
       var tool = BW.tool; if (tool === "cursor" && e.shiftKey) tool = "measure";
@@ -1669,7 +1686,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
         if (tool === "text") { var t = prompt("Text:", ""); if (t) addDrawing({ type: "text", pts: [pt], text: t.slice(0, 80), color: "#e5e7eb" }); setTool("cursor"); lockChart(false); return; }
         BW.draft = { type: tool, pts: [pt, Object.assign({}, pt)], x0: q.x, y0: q.y, measureOnly: tool === "measure" }; BW.sig = ""; return;
       }
-      var ah = alertHit(q.y);
+      var ah = alertHit(q.y, e.pointerType === "touch" ? 14 : 6);
       if (ah) { e.preventDefault(); e.stopPropagation(); lockChart(true); try { area.setPointerCapture(e.pointerId); } catch (x) {} BW.drag = { alert: ah, y0: q.y, moved: false }; return; }
       var h = hit(q.x, q.y);
       if (h) { e.preventDefault(); e.stopPropagation(); lockChart(true); try { area.setPointerCapture(e.pointerId); } catch (x) {}
@@ -1704,7 +1721,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
         if (moved) finishDraft(); return;
       }
       if (!BW.drag) return; var dr = BW.drag; BW.drag = null; lockChart(false);
-      if (dr.alert) { if (dr.moved) { delete lastSeen[dr.alert.a.id]; put("alerts", alerts); renderAlerts(); msg("🔔 Alert moved: " + describe(dr.alert.a)); } else openDlg({ edit: dr.alert.a }); return; }
+      if (dr.alert) { if (dr.moved) { delete lastSeen[dr.alert.a.id]; put("alerts", alerts); renderAlerts(); msg("🔔 Alert moved: " + describe(dr.alert.a)); } else alertPop(dr.alert.a, dr.y0); return; }
     }
     function finishDraft() {
       var d = BW.draft; BW.draft = null; lockChart(false);
@@ -1805,6 +1822,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     }
     requestAnimationFrame(render);
     setTool("cursor");
+    $("bw-auto").addEventListener("click", function () { if (!BW.chart) return; BW.chart.priceScale("right").applyOptions({ autoScale: true }); BW.sig = ""; });
+    setInterval(function () { if (!BW.chart || box.hidden) return; var off = BW.chart.priceScale("right").options().autoScale === false; var a = $("bw-auto"); a.setAttribute("aria-pressed", String(!off)); a.style.right = (BW.chart.priceScale("right").width() + 4) + "px"; a.style.bottom = (BW.chart.timeScale().height() + 4) + "px"; }, 300);
 
     window.__bw = { ok: function (k) { return !!SRC[k]; }, show: show, hide: hide, keys: KEYS, active: function () { return !box.hidden; }, sym: function () { return BW.sym; }, price: function () { var b = BW.bars[BW.bars.length - 1]; return b ? b.close : null; } };
       chart();
