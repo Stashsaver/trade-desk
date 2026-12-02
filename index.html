@@ -155,6 +155,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
 @media(max-width:820px){.ring{left:12px;right:12px;bottom:12px;width:auto}}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
 @media (prefers-reduced-motion:reduce){.ring .bell{animation:none}}
+#tab-watch{padding-bottom:6px}#tab-alerts{border-top:1px solid var(--line);padding-top:14px}.side #tab-alerts > .row:first-child > h2.al-h{display:block!important;font-size:.95rem}
+.tv-cd{position:absolute;right:68px;top:92px;z-index:5;pointer-events:none;display:grid;justify-items:center;background:rgba(20,23,28,.92);border:1px solid var(--line);border-radius:6px;padding:3px 8px;box-shadow:0 4px 14px rgba(0,0,0,.4)}.tv-cd small{font:600 .62rem var(--mono);color:var(--muted);letter-spacing:.06em}.tv-cd b{font:700 .9rem var(--mono);color:var(--fg);font-variant-numeric:tabular-nums}@media(max-width:820px){.tv-cd{top:auto;bottom:78px;right:60px}}
 </style></head><body>
 <div class="app">
   <header class="top">
@@ -172,7 +174,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     <button type="button" class="ibtn" id="full" title="Full screen" aria-label="Full screen">⛶</button>
   </header>
   <div class="body" id="body">
-    <div class="chart" id="chartbox"><div id="tv"></div>
+    <div class="chart" id="chartbox"><div id="tv"></div><div class="tv-cd" id="tv-cd" hidden aria-live="off" title="Time until this candle closes"><small id="tv-cd-tf">15m</small><b id="tv-cd-t">00:00</b></div>
       <div class="replay" id="achart" hidden>
         <div class="rp-bar">
           <b class="rp-t">🔔 Alert chart</b>
@@ -243,6 +245,25 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       <div class="wl" id="wl"></div>
       <p class="note">Tap a symbol to open it on the chart. Tap ☆ to add it to your favourites in the top bar. *Change since you opened Blackwick. Indices have no free live feed, so their price shows on the chart only. Prices: gold &amp; silver every few seconds, crypto live, forex every 30–60 s.</p>
     </section>
+    <section class="card" id="tab-alerts" hidden>
+      <div class="row"><h2 class="al-h">🔔 Alarms</h2><span class="muted num" id="a-status">Connecting…</span></div>
+      <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button type="button" class="primary" id="a-new">＋ Create alert</button><button type="button" id="a-chart">📈 Alert chart</button></div>
+      <p class="note" style="margin:0">Like TradingView: on the alert chart, hover a price and click <b>+</b>, right-click the chart, or press <b>Alt + A</b>. Drag a 🔔 line to move the alert, click it to edit.</p>
+      <div class="list" id="a-list"></div>
+      <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" id="a-notify">📲 Allow notifications</button></div>
+      <div class="snd">
+        <label>Alarm sound<select id="a-sound"></select></label>
+        <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px">
+          <button type="button" id="a-test">▶ Test</button>
+          <button type="button" id="a-up">⬆ Upload my sound</button>
+          <button type="button" id="a-rec">🎙 Record my sound</button>
+          <button type="button" id="a-del" hidden>✕ Remove my sound</button>
+        </div>
+        <input type="file" id="a-file" accept="audio/*" hidden>
+        <p class="note" id="a-snd-msg">Pick a built-in sound, upload a short audio file (mp3, m4a, wav) or record your own with the mic. It's saved on this device.</p>
+      </div>
+      <p class="note">Unlimited alarms, free. They ring while Blackwick is open (keep the screen on, or keep a tab open on your computer). Gold, silver and crypto prices are near-live; forex updates about every 30–60 seconds and can be a few pips off your broker. Indicator alarms use live candles: gold via PAXG (follows gold, a few dollars off spot), EURUSD via EUR/USDT, BTC and ETH from Binance.</p>
+    </section>
     <section class="card" id="tab-risk" hidden>
       <h2>Lot size calculator</h2>
       <div class="grid2">
@@ -288,25 +309,6 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       <p class="note">Your journal is saved on this device only.</p>
     </section>
 
-    <section class="card" id="tab-alerts" hidden>
-      <div class="row"><h2>Price alarms</h2><span class="muted num" id="a-status">Connecting…</span></div>
-      <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button type="button" class="primary" id="a-new">＋ Create alert</button><button type="button" id="a-chart">📈 Alert chart</button></div>
-      <p class="note" style="margin:0">Like TradingView: on the alert chart, hover a price and click <b>+</b>, right-click the chart, or press <b>Alt + A</b>. Drag a 🔔 line to move the alert, click it to edit.</p>
-      <div class="list" id="a-list"></div>
-      <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" id="a-notify">📲 Allow notifications</button></div>
-      <div class="snd">
-        <label>Alarm sound<select id="a-sound"></select></label>
-        <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px">
-          <button type="button" id="a-test">▶ Test</button>
-          <button type="button" id="a-up">⬆ Upload my sound</button>
-          <button type="button" id="a-rec">🎙 Record my sound</button>
-          <button type="button" id="a-del" hidden>✕ Remove my sound</button>
-        </div>
-        <input type="file" id="a-file" accept="audio/*" hidden>
-        <p class="note" id="a-snd-msg">Pick a built-in sound, upload a short audio file (mp3, m4a, wav) or record your own with the mic. It's saved on this device.</p>
-      </div>
-      <p class="note">Unlimited alarms, free. They ring while Blackwick is open (keep the screen on, or keep a tab open on your computer). Gold, silver and crypto prices are near-live; forex updates about every 30–60 seconds and can be a few pips off your broker. Indicator alarms use live candles: gold via PAXG (follows gold, a few dollars off spot), EURUSD via EUR/USDT, BTC and ETH from Binance.</p>
-    </section>
 
     <section class="card" id="tab-style" hidden>
       <div class="presets" id="cs-presets"></div>
@@ -335,11 +337,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       </div>
     </aside>
     <nav class="rail tabs" role="tablist" aria-label="Panels">
-      <button role="tab" aria-selected="true" data-tab="watch" title="Watchlist"><span>☰</span><small>Watch</small></button>
-      <button role="tab" aria-selected="false" data-tab="alerts" title="Alarms"><span>🔔</span><small>Alarms</small></button>
+      <button role="tab" aria-selected="true" data-tab="watch" title="Watchlist and alarms"><span>☰</span><small>Watch</small></button>
       <button role="tab" aria-selected="false" data-tab="risk" title="Lot size"><span>🎯</span><small>Lots</small></button>
-      <button role="tab" aria-selected="false" data-tab="prop" title="Prop rules"><span>🛡️</span><small>Rules</small></button>
-      <button role="tab" aria-selected="false" data-tab="journal" title="Journal"><span>📓</span><small>Journal</small></button>
       <button role="tab" aria-selected="false" data-tab="sessions" title="Sessions"><span>🕐</span><small>Sessions</small></button>
       <button role="tab" aria-selected="false" data-tab="style" title="Chart colours"><span>🎨</span><small>Style</small></button>
     </nav>
@@ -514,10 +513,12 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   chart();
 
   // ---------- tabs ----------
-  var TITLES = { watch: "Watchlist", alerts: "Alarms", risk: "Lot size", prop: "Prop firm rules", journal: "Trading journal", sessions: "Market sessions", style: "Chart style" };
+  var TITLES = { watch: "Watchlist & alarms", risk: "Lot size", sessions: "Market sessions", style: "Chart style" };
   function openTab(name) {
+    if (name === "alerts" || name === "prop" || name === "journal") name = "watch";
     document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", x.dataset.tab === name ? "true" : "false"); });
     Object.keys(TITLES).forEach(function (n) { $("tab-" + n).hidden = n !== name; });
+    $("tab-alerts").hidden = name !== "watch"; $("tab-prop").hidden = $("tab-journal").hidden = true;
     $("side-t").textContent = TITLES[name]; $("body").classList.remove("closed"); put("tab", name); put("panel", 1);
   }
   function closePanel() { $("body").classList.add("closed"); document.querySelectorAll(".tabs button").forEach(function (x) { x.setAttribute("aria-selected", "false"); }); put("panel", 0); }
@@ -1220,6 +1221,21 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   function closeAC() { $("achart").hidden = true; clearInterval(AC.timer); $("ac-menu").hidden = true; }
   $("ac-sym").addEventListener("change", acLoad); $("ac-tf").addEventListener("change", acLoad);
   $("ac-x").addEventListener("click", closeAC);
+
+  // candle countdown for the main chart (the embedded TradingView chart can't show its own)
+  (function () {
+    var SEC = { "1": 60, "3": 180, "5": 300, "15": 900, "30": 1800, "60": 3600, "120": 7200, "240": 14400 }, LBL = { "60": "1H", "120": "2H", "240": "4H" };
+    function tick() {
+      var tf = String(get("tf", "15")), sec = SEC[tf], el = $("tv-cd");
+      var cover = !$("achart").hidden || !$("news").hidden || ($("replay") && !$("replay").hidden);
+      if (!sec || cover) { el.hidden = true; return; }
+      var now = Date.now() / 1000, left = Math.ceil(sec - (now % sec)); if (left > sec) left = sec;
+      var h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), x = left % 60, z = function (n) { return (n < 10 ? "0" : "") + n; };
+      $("tv-cd-t").textContent = h ? h + ":" + z(m) + ":" + z(x) : z(m) + ":" + z(x);
+      $("tv-cd-tf").textContent = (LBL[tf] || tf + "m") + " CLOSES IN"; el.hidden = false;
+    }
+    tick(); setInterval(tick, 1000);
+  })();
   formFields();
   notifyBtn(); renderAlerts(); poll(); setInterval(poll, 8000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(); });
