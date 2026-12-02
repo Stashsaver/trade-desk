@@ -69,8 +69,26 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media(max-width:820px){.rp-trade label{width:76px}.rp-pl{margin-left:0;text-align:left;width:100%}.rp-trade .buy,.rp-trade .sell{min-width:0;flex:1}}
 .snd{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
 #a-rec.on{background:#dc2626;border-color:#dc2626;color:#fff}
-.ac-plus{position:absolute;right:66px;z-index:5;display:flex;align-items:center;gap:6px;transform:translateY(-50%);background:var(--acc);color:#fff;border:0;border-radius:6px;padding:3px 8px 3px 6px;font:700 .78rem var(--mono);box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}
-.ac-plus b{font-size:1rem;line-height:1}
+.ac-plus{position:absolute;right:66px;z-index:6;display:grid;place-items:center;width:22px;height:22px;transform:translateY(-50%);background:var(--panel-2);color:var(--fg);border:1px solid #4b5563;border-radius:4px;padding:0;font:700 1rem/1 var(--mono);cursor:pointer}
+.ac-plus:hover{background:var(--acc);border-color:var(--acc);color:#fff}.ac-plus span{display:none}
+.ac-cd{position:absolute;right:0;z-index:4;pointer-events:none;color:#fff;font:600 11px/16px var(--mono);text-align:center;border-radius:0 0 2px 2px;padding:0 2px;font-variant-numeric:tabular-nums}
+.ac-menu{position:fixed;z-index:58;min-width:250px;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.55);padding:4px;display:grid}
+.ac-menu button{background:none;border:0;text-align:left;padding:9px 12px;border-radius:6px;font:600 .85rem var(--font);display:flex;gap:10px;align-items:center;white-space:nowrap}
+.ac-menu button:hover,.ac-menu button:focus-visible{background:var(--panel-2)}.ac-menu kbd{margin-left:auto;color:var(--muted);font:500 .72rem var(--mono)}
+.rp-chart.grab canvas{cursor:ns-resize!important}
+.dlg{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:12px}
+.dlg-in{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(480px,100%);max-height:calc(100dvh - 24px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.dlg-h{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}.dlg-h h2{display:block!important;font-size:1.05rem}
+.dlg-b{overflow-y:auto;padding:14px 16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;align-content:start}
+.dlg-b .sec{grid-column:1/-1;font:700 .72rem var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px;border-top:1px solid var(--line);padding-top:12px}
+.dlg-b .sec:first-child{margin-top:0;border-top:0;padding-top:0}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.seg{display:flex;gap:4px;grid-column:1/-1}.seg label{flex:1;display:block}.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;text-align:center;padding:8px 6px;border:1px solid var(--line);border-radius:6px;color:var(--fg);font-weight:600;cursor:pointer}
+.seg input:checked+span{border-color:var(--acc);background:rgba(59,130,246,.14);color:var(--acc)}.seg input:focus-visible+span{outline:2px solid var(--acc)}
+.pill{display:inline-block;font:700 .66rem var(--font);letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.pill.on{background:rgba(34,197,94,.15);color:var(--up)}.pill.trig{background:rgba(245,200,107,.15);color:var(--gold)}.pill.off{background:var(--line);color:var(--muted)}
+.alert .acts{display:flex;gap:4px}.alert .acts button{padding:5px 8px;font-size:.85rem}
 .news{position:absolute;inset:0;z-index:31;background:var(--bg);display:grid;grid-template-rows:auto minmax(0,1fr)}
 .npane{overflow-y:auto;min-height:0;position:relative}
 .ntabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}.ntabs::-webkit-scrollbar{display:none}
@@ -128,9 +146,13 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
 .side .card > h2:first-child,.side .card > .row:first-child > h2{display:none}
 .alert{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line)}
 .alert small{color:var(--muted);display:block}.alert.fired{opacity:.55}
-.ring{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px}
-.ring-in{background:var(--panel);border:1px solid var(--acc);border-radius:20px;padding:24px;max-width:360px;width:100%;display:grid;gap:12px;text-align:center}
-.ring .bell{font-size:3rem;animation:shake .5s ease-in-out infinite}
+.ring{position:fixed;right:16px;bottom:40px;z-index:60;width:min(360px,calc(100vw - 24px))}
+.ring-in{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:14px 14px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;box-shadow:0 18px 50px rgba(0,0,0,.65);animation:ringin .25s ease-out}
+.ring-in h2{font-size:.95rem;margin:0}.ring-in p{margin:0;grid-column:2;color:var(--fg);font-size:.88rem;white-space:pre-line}.ring-in small{grid-column:2;color:var(--muted);font:500 .75rem var(--mono)}
+.ring-in .primary{grid-column:2;justify-self:end;margin-top:6px;padding:6px 18px}
+.ring .bell{font-size:1.8rem;grid-row:span 3;animation:shake .5s ease-in-out infinite}
+@keyframes ringin{from{transform:translateY(20px);opacity:0}}
+@media(max-width:820px){.ring{left:12px;right:12px;bottom:12px;width:auto}}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-15deg)}75%{transform:rotate(15deg)}}
 @media (prefers-reduced-motion:reduce){.ring .bell{animation:none}}
 </style></head><body>
@@ -153,15 +175,15 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     <div class="chart" id="chartbox"><div id="tv"></div>
       <div class="replay" id="achart" hidden>
         <div class="rp-bar">
-          <b class="rp-t">🔔 Alarm chart</b>
+          <b class="rp-t">🔔 Alert chart</b>
           <select id="ac-sym" aria-label="Symbol"></select>
           <select id="ac-tf" aria-label="Timeframe"><option value="1m">1m</option><option value="5m">5m</option><option value="15m" selected>15m</option><option value="1h">1H</option><option value="4h">4H</option><option value="1d">1D</option></select>
           <span class="muted" id="ac-px" style="font:600 .85rem var(--mono)"></span>
           <span class="grow"></span>
           <button type="button" id="ac-x" aria-label="Close alarm chart">✕ Close</button>
         </div>
-        <div class="rp-chart" id="ac-chart"><button type="button" class="ac-plus" id="ac-plus" hidden aria-label="Set alarm here"><b>+</b><span></span></button></div>
-        <p class="rp-msg" id="ac-msg">Move your mouse to the right edge of the chart and click <b>+</b> to set an alarm at that price. On a phone, tap anywhere on the chart, then tap <b>+</b>.</p>
+        <div class="rp-chart" id="ac-chart"><button type="button" class="ac-plus" id="ac-plus" hidden aria-label="Add alert at this price"><b>+</b><span></span></button><div class="ac-cd" id="ac-cd" hidden></div></div>
+        <p class="rp-msg" id="ac-msg">Hover a price and click <b>+</b> (or right-click, or Alt + A) to add an alert. Drag a 🔔 line to move it, click it to edit. On a phone, tap the chart, then tap <b>+</b>.</p>
       </div>
       <div class="news" id="news" hidden>
         <div class="rp-bar">
@@ -268,29 +290,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
 
     <section class="card" id="tab-alerts" hidden>
       <div class="row"><h2>Price alarms</h2><span class="muted num" id="a-status">Connecting…</span></div>
-      <form id="a-form" class="grid2">
-        <label>Symbol<select id="a-sym"></select></label>
-        <label>Live price<input id="a-now" readonly class="num" value="…"></label>
-        <label style="grid-column:1/-1">Alarm type<select id="a-type">
-          <optgroup label="Price"><option value="crossUp">Crosses up through a price</option><option value="crossDown">Crosses down through a price</option><option value="cross">Crosses a price (either way)</option><option value="above">Is above a price</option><option value="below">Is below a price</option></optgroup>
-          <optgroup label="Channel"><option value="enter">Enters a price zone</option><option value="exit">Leaves a price zone</option></optgroup>
-          <optgroup label="Movement"><option value="pctUp">Rises by %</option><option value="pctDown">Falls by %</option></optgroup>
-          <optgroup label="Indicators"><option value="rsiAbove">RSI goes above</option><option value="rsiBelow">RSI goes below</option><option value="emaUp">EMA cross up (bullish)</option><option value="emaDown">EMA cross down (bearish)</option></optgroup>
-        </select></label>
-        <label data-f="price">Price<input id="a-price" type="number" inputmode="decimal" step="any"></label>
-        <label data-f="price2">Second price (zone)<input id="a-price2" type="number" inputmode="decimal" step="any"></label>
-        <label data-f="pct">Percent<input id="a-pct" type="number" inputmode="decimal" step="any" value="0.5"></label>
-        <label data-f="tf">Timeframe<select id="a-tf"><option value="1m">1m</option><option value="5m">5m</option><option value="15m" selected>15m</option><option value="30m">30m</option><option value="1h">1H</option><option value="4h">4H</option><option value="1d">1D</option></select></label>
-        <label data-f="rsi">RSI level<input id="a-rsi" type="number" inputmode="decimal" value="70"></label>
-        <label data-f="rsilen">RSI length<input id="a-rsilen" type="number" inputmode="numeric" value="14"></label>
-        <label data-f="ema">Fast EMA<input id="a-fast" type="number" inputmode="numeric" value="9"></label>
-        <label data-f="ema">Slow EMA<input id="a-slow" type="number" inputmode="numeric" value="21"></label>
-        <label>Repeat<select id="a-rep"><option value="once">Once</option><option value="every">Every time (5 min pause)</option></select></label>
-        <label>Expires<select id="a-exp"><option value="0">Never</option><option value="1">In 1 hour</option><option value="24">In 1 day</option><option value="168">In 1 week</option></select></label>
-        <label style="grid-column:1/-1">Note (optional)<input id="a-note" maxlength="60" placeholder="e.g. London high, check for entry"></label>
-        <p class="note" id="a-hint" style="grid-column:1/-1;margin:0"></p>
-        <button type="submit" class="primary" style="grid-column:1/-1">🔔 Set alarm</button>
-      </form>
+      <div class="row" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button type="button" class="primary" id="a-new">＋ Create alert</button><button type="button" id="a-chart">📈 Alert chart</button></div>
+      <p class="note" style="margin:0">Like TradingView: on the alert chart, hover a price and click <b>+</b>, right-click the chart, or press <b>Alt + A</b>. Drag a 🔔 line to move the alert, click it to edit.</p>
       <div class="list" id="a-list"></div>
       <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" id="a-notify">📲 Allow notifications</button></div>
       <div class="snd">
@@ -304,7 +305,6 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
         <input type="file" id="a-file" accept="audio/*" hidden>
         <p class="note" id="a-snd-msg">Pick a built-in sound, upload a short audio file (mp3, m4a, wav) or record your own with the mic. It's saved on this device.</p>
       </div>
-      <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" id="a-chart">📈 Set alarms on the chart (+)</button></div>
       <p class="note">Unlimited alarms, free. They ring while Blackwick is open (keep the screen on, or keep a tab open on your computer). Gold, silver and crypto prices are near-live; forex updates about every 30–60 seconds and can be a few pips off your broker. Indicator alarms use live candles: gold via PAXG (follows gold, a few dollars off spot), EURUSD via EUR/USDT, BTC and ETH from Binance.</p>
     </section>
 
@@ -347,7 +347,39 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   <footer class="status"><div class="st-sess" id="st-sess"></div><div class="grow"></div><span class="num" id="st-clock"></span></footer>
 </div>
 
-<div class="ring" id="ring" hidden role="alertdialog" aria-labelledby="ring-t"><div class="ring-in"><div class="bell" aria-hidden="true">🔔</div><h2 id="ring-t">Alarm</h2><p id="ring-d" class="num"></p><button type="button" class="primary" id="ring-stop">Stop alarm</button></div></div>
+<div class="dlg" id="adlg" hidden role="dialog" aria-modal="true" aria-labelledby="adlg-t"><form id="a-form" class="dlg-in">
+  <div class="dlg-h"><h2 id="adlg-t">Create alert on <span id="adlg-sym">XAUUSD</span></h2><span class="grow"></span><button type="button" class="ibtn" id="adlg-x" aria-label="Close">✕</button></div>
+  <div class="dlg-b">
+    <div class="sec">Condition</div>
+    <label>Symbol<select id="a-sym"></select></label>
+    <label>Live price<input id="a-now" readonly class="num" value="…"></label>
+    <label style="grid-column:1/-1">Condition<select id="a-type">
+      <optgroup label="Price"><option value="cross">Crossing</option><option value="crossUp">Crossing Up</option><option value="crossDown">Crossing Down</option><option value="above">Greater Than</option><option value="below">Less Than</option></optgroup>
+      <optgroup label="Channel"><option value="enter">Entering Channel</option><option value="exit">Exiting Channel</option></optgroup>
+      <optgroup label="Movement"><option value="pctUp">Moving Up %</option><option value="pctDown">Moving Down %</option></optgroup>
+      <optgroup label="Indicators"><option value="rsiAbove">RSI Crossing Up (level)</option><option value="rsiBelow">RSI Crossing Down (level)</option><option value="emaUp">EMA Cross Up (bullish)</option><option value="emaDown">EMA Cross Down (bearish)</option></optgroup>
+    </select></label>
+    <label data-f="price">Value<input id="a-price" type="number" inputmode="decimal" step="any"></label>
+    <label data-f="price2">Lower / upper bound<input id="a-price2" type="number" inputmode="decimal" step="any"></label>
+    <label data-f="pct">Percent<input id="a-pct" type="number" inputmode="decimal" step="any" value="0.5"></label>
+    <label data-f="tf">Timeframe<select id="a-tf"><option value="1m">1m</option><option value="5m">5m</option><option value="15m" selected>15m</option><option value="30m">30m</option><option value="1h">1H</option><option value="4h">4H</option><option value="1d">1D</option></select></label>
+    <label data-f="rsi">RSI level<input id="a-rsi" type="number" inputmode="decimal" value="70"></label>
+    <label data-f="rsilen">RSI length<input id="a-rsilen" type="number" inputmode="numeric" value="14"></label>
+    <label data-f="ema">Fast EMA<input id="a-fast" type="number" inputmode="numeric" value="9"></label>
+    <label data-f="ema">Slow EMA<input id="a-slow" type="number" inputmode="numeric" value="21"></label>
+    <p class="note" id="a-hint" style="grid-column:1/-1;margin:0"></p>
+    <div class="sec">Trigger</div>
+    <div class="seg" role="radiogroup" aria-label="Trigger"><label><input type="radio" name="a-rep" value="once" checked><span>Only once</span></label><label><input type="radio" name="a-rep" value="every"><span>Every time</span></label></div>
+    <p class="note" style="grid-column:1/-1;margin:-4px 0 0">“Every time” rings again after a 5-minute pause.</p>
+    <label style="grid-column:1/-1">Expiration<select id="a-exp"><option value="0">Open-ended</option><option value="1">In 1 hour</option><option value="4">In 4 hours</option><option value="24">In 1 day</option><option value="168">In 1 week</option><option value="720">In 1 month</option></select></label>
+    <div class="sec">Message</div>
+    <label style="grid-column:1/-1">Alert name<input id="a-name" maxlength="40" placeholder="e.g. London high"></label>
+    <label style="grid-column:1/-1">Message<textarea id="a-note" maxlength="140" rows="2" placeholder="e.g. Check for entry"></textarea></label>
+  </div>
+  <div class="dlg-f"><button type="button" id="adlg-c">Cancel</button><button type="submit" class="primary" id="adlg-ok">Create</button></div>
+</form></div>
+<div class="ac-menu" id="ac-menu" hidden role="menu"></div>
+<div class="ring" id="ring" hidden role="alertdialog" aria-labelledby="ring-t"><div class="ring-in"><div class="bell" aria-hidden="true">🔔</div><h2 id="ring-t">Alarm</h2><p id="ring-d" class="num"></p><small id="ring-time"></small><button type="button" class="primary" id="ring-stop">OK</button></div></div>
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
@@ -397,7 +429,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       "mainSeriesProperties.hollowCandleStyle.upColor": cs.up, "mainSeriesProperties.hollowCandleStyle.downColor": cs.down, "mainSeriesProperties.hollowCandleStyle.borderUpColor": cs.up, "mainSeriesProperties.hollowCandleStyle.borderDownColor": cs.down, "mainSeriesProperties.hollowCandleStyle.wickUpColor": cs.wup, "mainSeriesProperties.hollowCandleStyle.wickDownColor": cs.wdown,
       "mainSeriesProperties.haStyle.upColor": cs.up, "mainSeriesProperties.haStyle.downColor": cs.down, "mainSeriesProperties.haStyle.borderUpColor": cs.up, "mainSeriesProperties.haStyle.borderDownColor": cs.down, "mainSeriesProperties.haStyle.wickUpColor": cs.wup, "mainSeriesProperties.haStyle.wickDownColor": cs.wdown,
       "mainSeriesProperties.barStyle.upColor": cs.up, "mainSeriesProperties.barStyle.downColor": cs.down,
-      "mainSeriesProperties.priceAxisProperties.isInverted": !!cs.inv, "scalesProperties.textColor": isLight(cs.bg) ? "#333333" : "#b2b5be" };
+      "mainSeriesProperties.priceAxisProperties.isInverted": !!cs.inv, "mainSeriesProperties.showCountdown": true, "scalesProperties.textColor": isLight(cs.bg) ? "#333333" : "#b2b5be" };
   }
   function rgba(hex, a) { var n = parseInt(String(hex).slice(1), 16); return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
   function isLight(hex) { var n = parseInt(String(hex).slice(1), 16); return ((n >> 16 & 255) * 299 + (n >> 8 & 255) * 587 + (n & 255) * 114) / 1000 > 150; }
@@ -493,7 +525,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     t.addEventListener("click", function () { if (t.getAttribute("aria-selected") === "true") closePanel(); else openTab(t.dataset.tab); });
   });
   $("side-x").addEventListener("click", closePanel);
-  $("top-alert").addEventListener("click", function () { if (typeof openAC === "function") openAC(); openTab("alerts"); var s = document.getElementById("a-sym"); if (s) { var m = /:(\w+)/.exec(cur); var k = m ? m[1].replace("NAS100USD", "").replace("US30USD", "") : ""; if (k && s.querySelector('option[value="' + k + '"]')) { s.value = k; s.dispatchEvent(new Event("change")); } } });
+  $("top-alert").addEventListener("click", function () { if (typeof openAC === "function") openAC(); if (innerWidth > 820) openTab("alerts"); var s = document.getElementById("a-sym"); if (s) { var m = /:(\w+)/.exec(cur); var k = m ? m[1].replace("NAS100USD", "").replace("US30USD", "") : ""; if (k && s.querySelector('option[value="' + k + '"]')) { s.value = k; s.dispatchEvent(new Event("change")); } } });
   openTab(TITLES[get("tab", "watch")] ? get("tab", "watch") : "watch");
   if (get("panel", 1) === 0 || matchMedia("(max-width: 820px)").matches) closePanel();
 
@@ -707,27 +739,58 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   $("a-sym").addEventListener("change", function () { put("asym", $("a-sym").value); $("a-price").value = ""; $("a-price2").value = ""; showNow(); formFields(); });
   function renderAlerts() {
     var box = $("a-list"); box.textContent = "";
-    if (!alerts.length) { var e = document.createElement("p"); e.className = "muted"; e.textContent = "No alarms yet. Pick a symbol and an alarm type, then tap Set alarm."; box.appendChild(e); return; }
+    if (!alerts.length) { var e = document.createElement("p"); e.className = "muted"; e.textContent = "No alerts yet. Tap ＋ Create alert, or open the alert chart and click + next to a price."; box.appendChild(e); return; }
     alerts.forEach(function (a) {
-      var d = document.createElement("div"), info = document.createElement("div"); d.className = "alert" + (a.done ? " fired" : "");
-      var b = document.createElement("b"); b.className = "num"; b.textContent = describe(a);
+      var d = document.createElement("div"), info = document.createElement("div"); d.className = "alert" + (a.done || a.off ? " fired" : "");
+      var b = document.createElement("b"); b.className = "num";
+      var pill = document.createElement("span"); pill.className = "pill " + (a.off ? "off" : a.done ? (a.expired ? "off" : "trig") : "on"); pill.textContent = a.off ? "Stopped" : a.done ? (a.expired ? "Expired" : "Triggered") : "Active";
+      b.appendChild(pill); b.appendChild(document.createTextNode(a.name ? a.name : describe(a)));
       var sm = document.createElement("small"); sm.className = "num";
-      sm.textContent = a.done ? (a.expired ? "Expired" : "✓ Rang " + new Date(a.fired).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : liveInfo(a) + (a.rep === "every" ? " · repeats" + (a.n ? " (rang " + a.n + "×)" : "") : "") + (a.exp ? " · until " + new Date(a.exp).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
+      sm.textContent = (a.name ? describe(a) + " · " : "") + (a.done ? (a.expired ? "Expired" : "Rang " + new Date(a.fired).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : a.off ? "Paused" : liveInfo(a) + (a.rep === "every" ? " · every time" + (a.n ? " (rang " + a.n + "×)" : "") : " · only once") + (a.exp ? " · until " + new Date(a.exp).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : ""));
       info.appendChild(b); info.appendChild(sm);
       if (a.note) { var n = document.createElement("small"); n.textContent = a.note; info.appendChild(n); }
-      var acts = document.createElement("div"); acts.style.display = "flex"; acts.style.gap = "6px";
-      if (a.done && !a.expired) { var re = document.createElement("button"); re.type = "button"; re.textContent = "↻"; re.title = "Turn on again"; re.setAttribute("aria-label", "Turn alarm on again");
-        re.addEventListener("click", function () { a.done = false; a.fired = 0; a.lastBar = null; if (a.type === "pctUp" || a.type === "pctDown") a.ref = prices[a.sym] || a.ref; put("alerts", alerts); renderAlerts(); }); acts.appendChild(re); }
-      var del = document.createElement("button"); del.type = "button"; del.textContent = "✕"; del.setAttribute("aria-label", "Delete alarm");
-      del.addEventListener("click", function () { alerts = alerts.filter(function (x) { return x.id !== a.id; }); put("alerts", alerts); renderAlerts(); if (typeof acLines === "function") acLines(); });
-      acts.appendChild(del); d.appendChild(info); d.appendChild(acts); box.appendChild(d);
+      var acts = document.createElement("div"); acts.className = "acts";
+      function btn(t, label, fn) { var x = document.createElement("button"); x.type = "button"; x.textContent = t; x.title = label; x.setAttribute("aria-label", label); x.addEventListener("click", fn); acts.appendChild(x); }
+      if (a.done && !a.expired || a.off) btn("▶", "Restart alert", function () { a.done = false; a.off = false; a.fired = 0; a.lastBar = null; delete lastSeen[a.id]; if (a.type === "pctUp" || a.type === "pctDown") a.ref = prices[a.sym] || a.ref; put("alerts", alerts); renderAlerts(); if (typeof acLines === "function") acLines(); });
+      else if (!a.done) btn("⏸", "Stop alert", function () { a.off = true; put("alerts", alerts); renderAlerts(); if (typeof acLines === "function") acLines(); });
+      btn("✎", "Edit alert", function () { openDlg({ edit: a }); });
+      btn("✕", "Delete alert", function () { alerts = alerts.filter(function (x) { return x.id !== a.id; }); put("alerts", alerts); renderAlerts(); if (typeof acLines === "function") acLines(); });
+      d.appendChild(info); d.appendChild(acts); box.appendChild(d);
     });
   }
+  // ---------- TradingView-style "Create alert" dialog ----------
+  var AE = { edit: null };
+  function openDlg(o) {
+    o = o || {}; var a = o.edit;
+    AE.edit = a ? a.id : null;
+    var sym = a ? a.sym : o.sym || $("a-sym").value; $("a-sym").value = sym; put("asym", sym);
+    $("a-type").value = a ? a.type : o.type || "cross";
+    $("a-price").value = a && a.price != null ? a.price : o.price != null ? fmtP(sym, o.price) : (prices[sym] != null ? fmtP(sym, prices[sym]) : "");
+    $("a-price2").value = a && a.price2 != null ? a.price2 : "";
+    if (a) { if (a.pct) $("a-pct").value = a.pct; if (a.tf) $("a-tf").value = a.tf; if (a.rsi) $("a-rsi").value = a.rsi; if (a.rsilen) $("a-rsilen").value = a.rsilen; if (a.fast) $("a-fast").value = a.fast; if (a.slow) $("a-slow").value = a.slow; }
+    var rep = a ? a.rep : "once"; document.querySelectorAll('input[name="a-rep"]').forEach(function (r) { r.checked = r.value === rep; });
+    $("a-exp").value = "0"; $("a-name").value = a ? a.name || "" : ""; $("a-note").value = a ? a.note || "" : "";
+    $("adlg-sym").textContent = sym; $("adlg-t").firstChild.textContent = a ? "Edit alert on " : "Create alert on "; $("adlg-ok").textContent = a ? "Save" : "Create";
+    showNow(); formFields(); $("adlg").hidden = false; setTimeout(function () { ($("a-type").value.indexOf("cross") === 0 || $("a-type").value === "cross" ? $("a-price") : $("a-type")).focus(); }, 30);
+  }
+  function closeDlg() { $("adlg").hidden = true; AE.edit = null; }
+  $("adlg-x").addEventListener("click", closeDlg); $("adlg-c").addEventListener("click", closeDlg);
+  $("adlg").addEventListener("click", function (e) { if (e.target === $("adlg")) closeDlg(); });
+  $("a-new").addEventListener("click", function () { var m = /:(\w+)/.exec(cur), k = m ? m[1] : ""; openDlg({ sym: FEEDS[k] ? k : $("a-sym").value }); });
+  $("a-sym").addEventListener("change", function () { $("adlg-sym").textContent = $("a-sym").value; });
+  var toastT = 0;
+  function toast(t) { var el = $("bw-toast"); if (!el) { el = document.createElement("div"); el.id = "bw-toast"; el.setAttribute("role", "status"); el.style.cssText = "position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:70;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font:600 .85rem var(--font);box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:calc(100vw - 24px)"; document.body.appendChild(el); }
+    el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { el.hidden = true; }, 3500); }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { if (!$("adlg").hidden) closeDlg(); $("ac-menu").hidden = true; }
+    if (e.altKey && (e.key === "a" || e.key === "A" || e.code === "KeyA")) { e.preventDefault();
+      if (!$("achart").hidden && AC.price != null && AC.hover) openDlg({ sym: AC.sym, price: AC.price }); else $("a-new").click(); }
+  });
   var lastSeen = {};
   function checkAlerts() {
     var changed = false, now = Date.now();
     alerts.forEach(function (a) {
-      if (a.done) return;
+      if (a.done || a.off) return;
       if (a.exp && now > a.exp) { a.done = true; a.expired = true; changed = true; return; }
       var p = prices[a.sym]; if (p == null) return;
       var pp = lastSeen[a.id] != null ? lastSeen[a.id] : null; lastSeen[a.id] = p;
@@ -766,7 +829,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   function chime() { var c = ac(); if (!c) return; var k = get("asound", "chime"); if (k === "mine" && playMine()) return; (SOUNDS[k] || SOUNDS.chime)[1](c.currentTime + 0.05); }
   function ring(a, p) {
     var msg = describe(a) + " · now " + fmtP(a.sym, p) + (a.note ? "\n" + a.note : "");
-    $("ring-t").textContent = "🔔 " + a.sym + " alarm"; $("ring-d").textContent = msg; $("ring").hidden = false;
+    $("ring-t").textContent = "Alert on " + a.sym + (a.name ? ": " + a.name : ""); $("ring-d").textContent = msg; $("ring-time").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }); $("ring").hidden = false; if (typeof acLines === "function") acLines();
     chime(); clearInterval(ringT); var n = 0; ringT = setInterval(function () { chime(); if (++n >= 20) stopRing(); }, 1500);
     try { if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 600]); } catch (e) {}
     try { if (window.Notification && Notification.permission === "granted") new Notification("🔔 " + a.sym + " alarm", { body: msg, tag: a.id + "-" + a.n }); } catch (e) {}
@@ -778,7 +841,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     ev.preventDefault(); ac();
     var s = $("a-sym").value, ty = $("a-type").value, f = FIELDS[ty], num = function (id) { return parseFloat($(id).value); };
     if (IND[ty] && !FEEDS[s].kl) { formFields(); return; }
-    var a = { id: "a" + Date.now(), sym: s, type: ty, rep: $("a-rep").value, note: $("a-note").value.trim(), created: Date.now(), fired: 0, n: 0, done: false };
+    var old = AE.edit ? alerts.filter(function (x) { return x.id === AE.edit; })[0] : null;
+    var a = { id: old ? old.id : "a" + Date.now(), sym: s, type: ty, rep: (document.querySelector('input[name="a-rep"]:checked') || {}).value || "once", name: $("a-name").value.trim(), note: $("a-note").value.trim(), created: old ? old.created : Date.now(), fired: 0, n: old ? old.n || 0 : 0, done: false };
     var h = +$("a-exp").value; if (h) a.exp = Date.now() + h * 3600000;
     if (f.indexOf("price") >= 0) { a.price = num("a-price"); if (!(a.price > 0)) { $("a-price").focus(); return; } }
     if (f.indexOf("price2") >= 0) { a.price2 = num("a-price2"); if (!(a.price2 > 0)) { $("a-price2").focus(); return; } }
@@ -787,7 +851,9 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     if (f.indexOf("rsi") >= 0) { a.rsi = num("a-rsi"); a.rsilen = Math.max(2, Math.round(num("a-rsilen")) || 14); }
     if (f.indexOf("ema") >= 0) { a.fast = Math.max(2, Math.round(num("a-fast")) || 9); a.slow = Math.max(a.fast + 1, Math.round(num("a-slow")) || 21); }
     if (IND[ty]) { a.lastBar = null; }
-    alerts.unshift(a); put("alerts", alerts); $("a-note").value = "";
+    if (old) alerts[alerts.indexOf(old)] = a; else alerts.unshift(a);
+    delete lastSeen[a.id]; put("alerts", alerts); $("a-note").value = ""; $("a-name").value = ""; closeDlg(); if (typeof acLines === "function") acLines();
+    toast((old ? "✓ Alert saved: " : "🔔 Alert created: ") + (a.name ? a.name + " · " : "") + describe(a));
     if (IND[ty]) pollInd().then(function () { var st = indState(a); if (st) a.lastBar = st.bar; put("alerts", alerts); renderAlerts(); });
     if (ty === "above" || ty === "below") checkAlerts();
     renderAlerts();
@@ -1030,54 +1096,93 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   $("news-x").addEventListener("click", closeNews);
   loadCal();
 
-  // ---------- 🔔 alarm chart: hover the right edge, click + to set an alarm at that price ----------
-  var AC = { chart: null, series: null, sym: "XAUUSD", lines: [], off: 0, last: null, y: null, timer: 0 };
+  // ---------- 🔔 alert chart (TradingView style): + on the price axis, menu, right-click, drag lines, candle countdown ----------
+  var AC = { chart: null, series: null, sym: "XAUUSD", lines: [], off: 0, last: null, y: null, timer: 0, hover: false, drag: null, hl: get("hlines", {}) };
   var AC_SYMS = ["XAUUSD", "EURUSD", "BTCUSD", "ETHUSD"];
+  var TF_SEC = { "1m": 60, "5m": 300, "15m": 900, "1h": 3600, "4h": 14400, "1d": 86400 };
   AC_SYMS.forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = k; $("ac-sym").appendChild(o); });
+  function psW() { try { return AC.chart.priceScale("right").width(); } catch (e) { return 66; } }
+  function acHit(y) { var hit = null; alerts.forEach(function (a) { if (a.sym !== AC.sym || a.done || a.off || a.price == null || a.type.indexOf("pct") === 0 || IND[a.type]) return; [a.price, a.price2].forEach(function (pr, k) { if (pr == null) return; var yy = AC.series.priceToCoordinate(pr); if (yy != null && Math.abs(yy - y) <= 6) hit = { a: a, k: k }; }); }); return hit; }
   function acInit() {
     if (AC.chart || !window.LightweightCharts) return !!AC.chart;
-    AC.chart = LightweightCharts.createChart($("ac-chart"), Object.assign({ autoSize: true }, rpStyle()));
+    var box = $("ac-chart");
+    AC.chart = LightweightCharts.createChart(box, Object.assign({ autoSize: true }, rpStyle()));
     AC.series = AC.chart.addCandlestickSeries(rpSeriesStyle());
     AC.chart.subscribeCrosshairMove(function (p) {
-      var box = $("ac-chart"), w = box.clientWidth;
-      if (AC.onPlus) return;
-      if (!p || !p.point || p.point.x < w * 0.55) { if (!AC.touch) $("ac-plus").hidden = true; return; }
-      acPlusAt(p.point.y);
+      if (AC.onPlus || AC.drag) return;
+      if (!p || !p.point) { AC.hover = false; if (!AC.touch) $("ac-plus").hidden = true; return; }
+      AC.hover = true; acPlusAt(p.point.y);
     });
-    $("ac-chart").addEventListener("mouseleave", function () { if (!AC.touch) $("ac-plus").hidden = true; AC.onPlus = false; });
+    box.addEventListener("mouseleave", function () { if (!AC.touch) $("ac-plus").hidden = true; AC.onPlus = false; AC.hover = false; box.classList.remove("grab"); });
     $("ac-plus").addEventListener("pointerenter", function () { AC.onPlus = true; });
     $("ac-plus").addEventListener("pointerleave", function () { AC.onPlus = false; });
-    $("ac-chart").addEventListener("pointerdown", function (e) { if (e.pointerType === "touch" && e.target.closest(".ac-plus") == null) { AC.touch = true; var r = $("ac-chart").getBoundingClientRect(); acPlusAt(e.clientY - r.top); } });
+    // drag alert lines (capture phase so the chart doesn't scroll)
+    box.addEventListener("pointerdown", function (e) {
+      if (e.target.closest(".ac-plus")) return; $("ac-menu").hidden = true;
+      var r = box.getBoundingClientRect(), y = e.clientY - r.top, x = e.clientX - r.left;
+      var h = x < r.width - psW() ? acHit(y) : null;
+      if (h) { e.preventDefault(); e.stopPropagation(); AC.drag = { a: h.a, k: h.k, y0: y, moved: false }; AC.chart.applyOptions({ handleScroll: false, handleScale: false }); try { box.setPointerCapture(e.pointerId); } catch (x2) {} return; }
+      if (e.pointerType === "touch") { AC.touch = true; acPlusAt(y); }
+    }, true);
+    ["mousedown", "touchstart"].forEach(function (ev) { box.addEventListener(ev, function (e) { if (AC.drag) e.stopPropagation(); }, { capture: true, passive: true }); });
+    box.addEventListener("pointermove", function (e) {
+      var r = box.getBoundingClientRect(), y = e.clientY - r.top, x = e.clientX - r.left;
+      if (!AC.drag) { box.classList.toggle("grab", x < r.width - psW() && !!acHit(y)); return; }
+      if (Math.abs(y - AC.drag.y0) > 3) AC.drag.moved = true;
+      if (!AC.drag.moved) return;
+      var pr = AC.series.coordinateToPrice(y); if (pr == null) return; pr = +Number(pr).toFixed(FEEDS[AC.sym].dp);
+      if (AC.drag.k) AC.drag.a.price2 = pr; else AC.drag.a.price = pr; acLines();
+      $("ac-msg").textContent = "Moving alert to " + fmtP(AC.sym, pr) + "…";
+    });
+    function endDrag() {
+      if (!AC.drag) return; var d = AC.drag; AC.drag = null; AC.chart.applyOptions({ handleScroll: true, handleScale: true });
+      if (d.moved) { var a = d.a; if (a.type === "cross" || a.type === "crossUp" || a.type === "crossDown") { /* keep TradingView semantics: direction stays */ } delete lastSeen[a.id]; put("alerts", alerts); renderAlerts(); $("ac-msg").textContent = "🔔 Alert moved: " + describe(a); }
+      else openDlg({ edit: d.a });
+    }
+    box.addEventListener("pointerup", endDrag); box.addEventListener("pointercancel", endDrag);
+    box.addEventListener("contextmenu", function (e) { e.preventDefault(); var r = box.getBoundingClientRect(), y = e.clientY - r.top; var pr = AC.series.coordinateToPrice(y); if (pr == null) return; AC.price = pr; acMenu(e.clientX - r.left, y); });
+    requestAnimationFrame(acCd);
     return true;
   }
   function acPlusAt(y) {
     var price = AC.series.coordinateToPrice(y); if (price == null || isNaN(price)) return;
-    AC.y = y; AC.price = price; var b = $("ac-plus"); b.hidden = false; b.style.top = y + "px";
-    b.querySelector("span").textContent = (AC.last && price > AC.last ? "↑ " : "↓ ") + fmtP(AC.sym, price);
+    AC.y = y; AC.price = price; var b = $("ac-plus"); b.hidden = false; b.style.top = y + "px"; b.style.right = (psW() + 2) + "px";
+    b.querySelector("span").textContent = fmtP(AC.sym, price);
   }
+  function acMenu(x, y) {
+    var m = $("ac-menu"), box = $("ac-chart"), pr = AC.price, P = fmtP(AC.sym, pr); m.textContent = "";
+    function item(ic, t, k, fn) { var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitem"); b.innerHTML = "<span aria-hidden=true>" + ic + "</span><span></span>" + (k ? "<kbd>" + k + "</kbd>" : ""); b.children[1].textContent = t; b.addEventListener("click", function () { m.hidden = true; fn(); }); m.appendChild(b); }
+    item("🔔", "Add alert on " + AC.sym + " at " + P + "…", "Alt+A", function () { openDlg({ sym: AC.sym, price: pr }); });
+    item("⚡", "Quick alert: crossing " + P, "", function () { var a = { id: "a" + Date.now(), sym: AC.sym, type: "cross", price: +Number(pr).toFixed(FEEDS[AC.sym].dp), rep: "once", name: "", note: "", created: Date.now(), fired: 0, n: 0, done: false }; alerts.unshift(a); put("alerts", alerts); renderAlerts(); acLines(); $("ac-msg").textContent = "🔔 Alert created: " + describe(a); });
+    item("➖", "Draw horizontal line at " + P, "", function () { (AC.hl[AC.sym] = AC.hl[AC.sym] || []).push(+Number(pr).toFixed(FEEDS[AC.sym].dp)); put("hlines", AC.hl); acLines(); });
+    if ((AC.hl[AC.sym] || []).length) item("🧹", "Remove horizontal lines", "", function () { AC.hl[AC.sym] = []; put("hlines", AC.hl); acLines(); });
+    m.hidden = false; var r = box.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(r.left + x, innerWidth - mw - 8)) + "px"; m.style.top = Math.max(8, Math.min(r.top + y, innerHeight - mh - 8)) + "px"; m.style.position = "fixed";
+    m.querySelector("button").focus();
+  }
+  document.addEventListener("pointerdown", function (e) { if (!e.target.closest("#ac-menu") && !e.target.closest(".ac-plus")) $("ac-menu").hidden = true; });
   $("ac-plus").addEventListener("click", function (e) {
-    e.stopPropagation(); ac(); if (AC.price == null || !AC.last) return;
-    var pr = +Number(AC.price).toFixed(FEEDS[AC.sym].dp), above = pr > AC.last;
-    alerts.unshift({ id: "a" + Date.now(), sym: AC.sym, type: above ? "crossUp" : "crossDown", price: pr, rep: "once", note: "Set on alarm chart", created: Date.now(), fired: 0, n: 0, done: false });
-    put("alerts", alerts); renderAlerts(); acLines();
-    $("ac-msg").textContent = "🔔 Alarm set: " + AC.sym + (above ? " crosses up through " : " crosses down through ") + fmtP(AC.sym, pr) + ". Manage it in the Alarms panel.";
-    AC.touch = false; AC.onPlus = false; $("ac-plus").hidden = true;
+    e.stopPropagation(); ac(); if (AC.price == null) return;
+    var r = $("ac-plus").getBoundingClientRect(), br = $("ac-chart").getBoundingClientRect();
+    acMenu(r.left - br.left - 250, AC.y + 14); AC.touch = false; AC.onPlus = false; $("ac-plus").hidden = true;
   });
   function acLines() {
     if (!AC.series) return;
     AC.lines.forEach(function (l) { try { AC.series.removePriceLine(l); } catch (x) {} }); AC.lines = [];
-    alerts.filter(function (a) { return a.sym === AC.sym && !a.done && a.price; }).forEach(function (a) {
-      AC.lines.push(AC.series.createPriceLine({ price: a.price - AC.off, color: "#f5c86b", lineWidth: 1, lineStyle: 2, title: "🔔 " + fmtP(AC.sym, a.price) }));
+    (AC.hl[AC.sym] || []).forEach(function (pr) { AC.lines.push(AC.series.createPriceLine({ price: pr, color: "#8b93a1", lineWidth: 1, lineStyle: 0, axisLabelVisible: true, title: "" })); });
+    alerts.filter(function (a) { return a.sym === AC.sym && !a.done && !a.off && a.price != null && a.type.indexOf("pct") !== 0 && !IND[a.type]; }).forEach(function (a) {
+      var t = "🔔 " + (a.name || ({ cross: "Crossing", crossUp: "Crossing Up", crossDown: "Crossing Down", above: "Greater Than", below: "Less Than", enter: "Channel", exit: "Channel" })[a.type] || "");
+      AC.lines.push(AC.series.createPriceLine({ price: a.price, color: "#f5c86b", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: t }));
+      if (a.price2 != null && (a.type === "enter" || a.type === "exit")) AC.lines.push(AC.series.createPriceLine({ price: a.price2, color: "#f5c86b", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: t }));
     });
   }
   function acLoad() {
     if (!acInit()) { $("ac-msg").textContent = "The chart couldn't load. Check your internet."; return; }
-    AC.sym = $("ac-sym").value; var tf = $("ac-tf").value, bs = RP[AC.sym][0];
-    fetchJSON("https://api.binance.com/api/v3/klines?symbol=" + bs + "&interval=" + tf + "&limit=400").then(function (rows) {
+    AC.sym = $("ac-sym").value; AC.tf = $("ac-tf").value; var bs = RP[AC.sym][0];
+    fetchJSON("https://api.binance.com/api/v3/klines?symbol=" + bs + "&interval=" + AC.tf + "&limit=400").then(function (rows) {
       var raw = rows.map(function (k) { return { time: Math.floor(k[0] / 1000), open: +k[1], high: +k[2], low: +k[3], close: +k[4] }; });
       var lc = raw[raw.length - 1].close, spot = prices[AC.sym];
-      AC.off = 0;
-      // shift the candles so they match the spot price the alarms use (gold via PAXG, EURUSD via EUR/USDT)
+      // shift the candles so they match the spot price the alerts use (gold via PAXG, EURUSD via EUR/USDT)
       var shift = spot != null && Math.abs(spot - lc) / lc < 0.02 ? spot - lc : 0;
       AC.bars = raw.map(function (b) { return { time: b.time, open: b.open + shift, high: b.high + shift, low: b.low + shift, close: b.close + shift }; });
       AC.series.applyOptions({ priceFormat: { type: "price", precision: FEEDS[AC.sym].dp, minMove: Math.pow(10, -FEEDS[AC.sym].dp) } });
@@ -1086,18 +1191,33 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     }).catch(function () { $("ac-msg").textContent = "Couldn't load candles. Check your internet."; });
   }
   function acTick() {
-    if (!AC.bars || !AC.bars.length) return; var p = prices[AC.sym]; if (p == null) return;
-    var b = AC.bars[AC.bars.length - 1]; b.close = p; b.high = Math.max(b.high, p); b.low = Math.min(b.low, p); AC.series.update(b); AC.last = p;
+    if (!AC.bars || !AC.bars.length) return; var p = prices[AC.sym]; if (p == null) p = AC.last; if (p == null) return;
+    var sec = TF_SEC[AC.tf] || 900, now = Math.floor(Date.now() / 1000), b = AC.bars[AC.bars.length - 1];
+    if (now >= b.time + sec) { var t0 = now - (now % sec); if (sec === 86400) t0 = now - (now % 86400); b = { time: t0, open: AC.last, high: Math.max(AC.last, p), low: Math.min(AC.last, p), close: p }; AC.bars.push(b); }
+    else { b.close = p; b.high = Math.max(b.high, p); b.low = Math.min(b.low, p); }
+    AC.series.update(b); AC.last = p;
     $("ac-px").textContent = AC.sym + " " + fmtP(AC.sym, p);
+  }
+  // countdown to candle close, under the last-price label (like TradingView)
+  function acCd() {
+    requestAnimationFrame(acCd);
+    var el = $("ac-cd"); if ($("achart").hidden || !AC.bars || !AC.bars.length) { el.hidden = true; return; }
+    var b = AC.bars[AC.bars.length - 1], sec = TF_SEC[AC.tf] || 900, left = Math.max(0, b.time + sec - Date.now() / 1000);
+    if (left <= 0.05) acTick();
+    var y = AC.series.priceToCoordinate(b.close), H = $("ac-chart").clientHeight; if (y == null || y < 0 || y > H - 40) { el.hidden = true; return; }
+    var t = Math.ceil(left), d = Math.floor(t / 86400), h = Math.floor(t % 86400 / 3600), m = Math.floor(t % 3600 / 60), s2 = t % 60, z = function (n) { return (n < 10 ? "0" : "") + n; };
+    var txt = d ? d + "d " + z(h) + "h" : h ? h + ":" + z(m) + ":" + z(s2) : z(m) + ":" + z(s2);
+    if (el.textContent !== txt) el.textContent = txt;
+    var cs = chartStyle(); el.style.background = b.close >= b.open ? cs.up : cs.down; el.style.width = psW() + "px"; el.style.top = (y + 9) + "px"; el.hidden = false;
   }
   window.__acRestyle = function () { if (!AC.chart) return; AC.chart.applyOptions(rpStyle()); AC.series.applyOptions(rpSeriesStyle()); };
   function openAC() {
     $("achart").hidden = false; var m = /:(\w+)/.exec(cur), k = m ? m[1] : ""; $("ac-sym").value = AC_SYMS.indexOf(k) >= 0 ? k : "XAUUSD";
     var tfMap = { "1": "1m", "5": "5m", "15": "15m", "60": "1h", "240": "4h", "D": "1d" }; if (tfMap[get("tf", "15")]) $("ac-tf").value = tfMap[get("tf", "15")];
-    if (AC_SYMS.indexOf(k) < 0 && k) $("ac-msg").textContent = "The alarm chart works for XAUUSD, EURUSD, BTCUSD and ETHUSD. For " + k + ", use the form in the Alarms panel.";
-    acLoad(); clearInterval(AC.timer); AC.timer = setInterval(acTick, 4000); openTab("alerts");
+    if (AC_SYMS.indexOf(k) < 0 && k) $("ac-msg").textContent = "The alert chart works for XAUUSD, EURUSD, BTCUSD and ETHUSD. For " + k + ", use ＋ Create alert in the Alarms panel.";
+    acLoad(); clearInterval(AC.timer); AC.timer = setInterval(acTick, 4000); if (innerWidth > 820) openTab("alerts");
   }
-  function closeAC() { $("achart").hidden = true; clearInterval(AC.timer); }
+  function closeAC() { $("achart").hidden = true; clearInterval(AC.timer); $("ac-menu").hidden = true; }
   $("ac-sym").addEventListener("change", acLoad); $("ac-tf").addEventListener("change", acLoad);
   $("ac-x").addEventListener("click", closeAC);
   formFields();
