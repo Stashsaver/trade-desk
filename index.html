@@ -502,7 +502,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   [["cs-bg", "bg"], ["cs-grid", "grid"], ["cs-up", "up"], ["cs-down", "down"], ["cs-wup", "wup"], ["cs-wdown", "wdown"]].forEach(function (x) { $(x[0]).addEventListener("change", function () { var o = {}; o[x[1]] = $(x[0]).value; saveStyle(o); }); });
   $("cs-inv").addEventListener("change", function () { saveStyle({ inv: $("cs-inv").checked }); });
   $("cs-gridon").addEventListener("change", function () { saveStyle({ gridOn: $("cs-gridon").checked }); });
-  $("cs-vol").addEventListener("change", function () { saveStyle({ vol: $("cs-vol").checked }); });
+  $("cs-vol").addEventListener("change", function () { var on = $("cs-vol").checked, bi = get("bwind", { vol: true }); bi.vol = on; put("bwind", bi); if (window.__bwVol) window.__bwVol(on); saveStyle({ vol: on }); });
   $("cs-type").addEventListener("change", function () { saveStyle({ type: $("cs-type").value }); });
   $("cs-reset").addEventListener("click", function () { put("chartstyle", DEF_STYLE); fillStyle(); chart(); if (window.__rpRestyle) window.__rpRestyle(); });
   $("top-inv").addEventListener("click", function () { saveStyle({ inv: !chartStyle().inv }); });
@@ -1550,7 +1550,10 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     }
 
     // ---------- indicators ----------
-    BW.indOn = get("bwind", { vol: true });
+    BW.indOn = get("bwind", { vol: chartStyle().vol !== false });
+    // one volume setting for every chart: the Blackwick chart and the TradingView chart (Style → Show volume)
+    function syncVol() { var s = get("chartstyle", null) || {}; if (s.vol !== !!BW.indOn.vol) { s.vol = !!BW.indOn.vol; put("chartstyle", s); var c = $("cs-vol"); if (c) c.checked = s.vol; } }
+    window.__bwVol = function (on) { BW.indOn.vol = on; BW.rsiLines = null; indicators(); };
     function sma(v, n) { var out = [], s = 0; for (var i = 0; i < v.length; i++) { s += v[i]; if (i >= n) s -= v[i - n]; out.push(i >= n - 1 ? s / n : null); } return out; }
     function volPt(b) { var cs = chartStyle(); return { time: b.time, value: b.volume || 0, color: b.close >= b.open ? rgba(cs.up, .45) : rgba(cs.down, .45) }; }
     function lineSeries(key, color, scale) { if (!BW.ind[key]) BW.ind[key] = BW.chart.addLineSeries({ color: color, lineWidth: key === "bbm" ? 1 : 1.5, priceLineVisible: false, lastValueVisible: key !== "bbu" && key !== "bbl" && key !== "bbm", crosshairMarkerVisible: false, priceScaleId: scale || "right", priceFormat: scale === "rsi" ? { type: "price", precision: 1, minMove: .1 } : { type: "price", precision: dp(), minMove: Math.pow(10, -dp()) } }); return BW.ind[key]; }
@@ -1578,7 +1581,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     function indMenu() {
       var m = $("bw-ind"); m.textContent = ""; var h = document.createElement("b"); h.textContent = "Indicators"; m.appendChild(h);
       IND_LIST.forEach(function (x) { var l = document.createElement("label"); l.className = "bw-chk"; var c = document.createElement("input"); c.type = "checkbox"; c.checked = !!BW.indOn[x[0]];
-        c.addEventListener("change", function () { BW.indOn[x[0]] = c.checked; put("bwind", BW.indOn); BW.rsiLines = null; if (x[0] === "rsi" && BW.ind.rsi && !c.checked) {} indicators(); });
+        c.addEventListener("change", function () { BW.indOn[x[0]] = c.checked; put("bwind", BW.indOn); syncVol(); BW.rsiLines = null; if (x[0] === "rsi" && BW.ind.rsi && !c.checked) {} indicators(); });
         l.appendChild(c); var sp = document.createElement("span"); sp.textContent = x[1]; if (IND_COL[x[0]]) sp.style.borderLeft = "3px solid " + IND_COL[x[0]]; l.appendChild(sp); m.appendChild(l); });
     }
     $("bw-ind-b").addEventListener("click", function (e) { e.stopPropagation(); var m = $("bw-ind"); if (m.hidden) indMenu(); m.hidden = !m.hidden; });
@@ -1600,7 +1603,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       var chips = IND_LIST.filter(function (x) { return BW.indOn[x[0]]; }).map(function (x) { return '<button type="button" class="bw-chip" data-ind="' + x[0] + '" title="Remove ' + x[1] + '"><i style="background:' + (IND_COL[x[0]] || "#8b93a1") + '"></i>' + x[1] + ' ✕</button>'; }).join("");
       $("bw-legend").innerHTML = h + (chips ? '<div class="bw-chips">' + chips + '</div>' : "");
     }
-    $("bw-legend").addEventListener("click", function (e) { var c = e.target.closest("[data-ind]"); if (!c) return; BW.indOn[c.dataset.ind] = false; put("bwind", BW.indOn); BW.rsiLines = null; indicators(); });
+    $("bw-legend").addEventListener("click", function (e) { var c = e.target.closest("[data-ind]"); if (!c) return; BW.indOn[c.dataset.ind] = false; put("bwind", BW.indOn); syncVol(); BW.rsiLines = null; indicators(); });
     function onCross(p) {
       if (!BW.series || !BW.bars.length) return;
       BW.hover = !!(p && p.point); if (p && p.time != null) { var b = null; for (var i = BW.bars.length - 1; i >= 0; i--) if (BW.bars[i].time === p.time) { b = BW.bars[i]; break; } if (b) legend(b); } else legend(null);
