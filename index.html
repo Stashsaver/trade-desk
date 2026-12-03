@@ -186,6 +186,12 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
 .bw-cd{position:absolute;right:0;z-index:4;pointer-events:none;color:#fff;font:600 11px var(--mono);text-align:center;padding:2px 0;border-radius:0 0 3px 3px;opacity:.92}
 .bw-plus{position:absolute;z-index:5;width:20px;height:20px;margin-top:-10px;border-radius:50%;border:1px solid #5b6270;background:#1e222d;color:#d1d4dc;font:700 14px/1 var(--font);display:grid;place-items:center;cursor:pointer;padding:0}
 .bw-plus:hover{background:#2962ff;border-color:#2962ff;color:#fff}
+.bw-fav{position:absolute;z-index:6;display:flex;align-items:center;gap:2px;padding:3px;background:#1e222d;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);touch-action:none;user-select:none}
+.bw-fav button{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#d1d4dc;cursor:pointer}
+.bw-fav button:hover{background:rgba(255,255,255,.08)}.bw-fav button[aria-pressed="true"]{background:rgba(41,98,255,.25);color:#5b8cff}
+.bw-fav .h{width:14px;height:34px;cursor:grab;display:grid;place-items:center;color:#6b7280;font:700 12px/1 var(--mono);letter-spacing:-2px}.bw-fav .h:active{cursor:grabbing}
+.bw-fav.v{flex-direction:column}.bw-fav.v .h{width:34px;height:12px;letter-spacing:0}
+.bw-tools button[data-fav]{box-shadow:inset 2px 0 0 #f5c86b}
 .bw-sel{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:4px;padding:5px 7px;background:#1e222d;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:bwpop .18s cubic-bezier(.16,1,.3,1)}
 .bw-sel button{min-width:28px;height:28px;border:0;border-radius:5px;background:transparent;color:#d1d4dc;font:600 .8rem var(--mono);cursor:pointer}
 .bw-sel button:hover{background:rgba(255,255,255,.08)}
@@ -449,12 +455,13 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   var usd = function (n) { return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); };
 
   // ---------- live chart (official TradingView widget: all tools, indicators, drawings) ----------
-  var SYMS = [["XAUUSD", "OANDA:XAUUSD"], ["EURUSD", "OANDA:EURUSD"], ["GBPUSD", "OANDA:GBPUSD"], ["USDJPY", "OANDA:USDJPY"], ["NAS100", "OANDA:NAS100USD"], ["US30", "OANDA:US30USD"], ["BTCUSD", "BITSTAMP:BTCUSD"], ["XAGUSD", "OANDA:XAGUSD"], ["ETHUSD", "BITSTAMP:ETHUSD"], ["GBPJPY", "OANDA:GBPJPY"], ["EURJPY", "OANDA:EURJPY"], ["AUDUSD", "OANDA:AUDUSD"], ["USDCAD", "OANDA:USDCAD"], ["USDCHF", "OANDA:USDCHF"], ["NZDUSD", "OANDA:NZDUSD"], ["EURGBP", "OANDA:EURGBP"]];
+  var SYMS = [["XAUUSD", "OANDA:XAUUSD"], ["EURUSD", "OANDA:EURUSD"], ["GBPUSD", "OANDA:GBPUSD"], ["USDJPY", "OANDA:USDJPY"], ["NAS100", "OANDA:NAS100USD"], ["US500", "OANDA:SPX500USD"], ["BTCUSD", "BITSTAMP:BTCUSD"], ["XAGUSD", "OANDA:XAGUSD"], ["ETHUSD", "BITSTAMP:ETHUSD"], ["GBPJPY", "OANDA:GBPJPY"], ["EURJPY", "OANDA:EURJPY"], ["AUDUSD", "OANDA:AUDUSD"], ["USDCAD", "OANDA:USDCAD"], ["USDCHF", "OANDA:USDCHF"], ["EURGBP", "OANDA:EURGBP"]];
   var cur = get("sym", "OANDA:XAUUSD");
-  var BW_SYMS = ["XAUUSD", "EURUSD", "GBPUSD", "BTCUSD", "ETHUSD"];
+  var BW_SYMS = SYMS.map(function (s) { return s[0]; });
   function chart() {
-    var mk = /:(\w+)/.exec(cur), sk = mk ? mk[1] : cur;
-    if (BW_SYMS.indexOf(sk) >= 0 && window.LightweightCharts) {
+    var sk = (SYMS.filter(function (x) { return x[1] === cur; })[0] || [""])[0];
+    if (BW_SYMS.indexOf(sk) < 0) { cur = "OANDA:XAUUSD"; put("sym", cur); sk = "XAUUSD"; }
+    if (window.LightweightCharts) {
       $("tv").textContent = ""; $("tv").hidden = true; $("tv-cd").hidden = true;
       if (window.__bw) window.__bw.show(sk, String(get("tf", "15")));
       return;
@@ -672,6 +679,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     BTCUSD: { src: "bin", k: "BTCUSDT", dp: 1, kl: "BTCUSDT" }, ETHUSD: { src: "bin", k: "ETHUSDT", dp: 2, kl: "ETHUSDT" },
     EURUSD: { src: "fx", k: "EUR", inv: true, dp: 5, kl: "EURUSDT" }, GBPUSD: { src: "fx", k: "GBP", inv: true, dp: 5 }, AUDUSD: { src: "fx", k: "AUD", inv: true, dp: 5 }, NZDUSD: { src: "fx", k: "NZD", inv: true, dp: 5 },
     USDJPY: { src: "fx", k: "JPY", dp: 3 }, USDCHF: { src: "fx", k: "CHF", dp: 5 }, USDCAD: { src: "fx", k: "CAD", dp: 5 },
+    NAS100: { src: "hl", k: "xyz:XYZ100", dp: 1 }, US500: { src: "hl", k: "xyz:SP500", dp: 1 },
     GBPJPY: { src: "x", a: "GBPUSD", b: "USDJPY", dp: 3 }, EURJPY: { src: "x", a: "EURUSD", b: "USDJPY", dp: 3 }, EURGBP: { src: "xd", a: "EURUSD", b: "GBPUSD", dp: 5 }
   };
   var IND = { rsiAbove: 1, rsiBelow: 1, emaUp: 1, emaDown: 1 };
@@ -709,6 +717,9 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       var r = j.data.rates; Object.keys(FEEDS).forEach(function (s) { var f = FEEDS[s]; if (f.src === "fx" && r[f.k]) setP(s, f.inv ? 1 / parseFloat(r[f.k]) : parseFloat(r[f.k])); });
       Object.keys(FEEDS).forEach(function (s) { var f = FEEDS[s]; if (f.src === "x" && prices[f.a] && prices[f.b]) setP(s, prices[f.a] * prices[f.b]); if (f.src === "xd" && prices[f.a] && prices[f.b]) setP(s, prices[f.a] / prices[f.b]); });
     })); }
+    jobs.push(fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"type":"allMids","dex":"xyz"}' }).then(function (r) { return r.json(); }).then(function (m) {
+      Object.keys(FEEDS).forEach(function (s) { var f = FEEDS[s]; if (f.src === "hl" && m[f.k] != null) setP(s, parseFloat(m[f.k])); });
+    }));
     jobs.push(pollInd());
     Promise.allSettled(jobs).then(function (res) {
       var ok = res.filter(function (x) { return x.status === "fulfilled"; }).length;
@@ -1308,7 +1319,38 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
   // =====================================================================================
   (function () {
     if (!window.LightweightCharts) return;
-    var SRC = { XAUUSD: { b: "PAXGUSDT", shift: 1 }, EURUSD: { b: "EURUSDT", shift: 1 }, BTCUSD: { b: "BTCUSDT" }, ETHUSD: { b: "ETHUSDT" }, GBPUSD: { c: "USDC-GBP", inv: 1 } };
+    var SRC = { XAUUSD: { b: "PAXGUSDT", shift: 1 }, EURUSD: { k: "EURUSD" }, BTCUSD: { b: "BTCUSDT" }, ETHUSD: { b: "ETHUSDT" }, GBPUSD: { k: "GBPUSD" },
+      AUDUSD: { k: "AUDUSD" }, USDCAD: { k: "USDCAD" }, USDCHF: { k: "USDCHF" },
+      USDJPY: { h: "xyz:JPY" }, NAS100: { h: "xyz:XYZ100" }, US500: { h: "xyz:SP500" }, XAGUSD: { h: "xyz:SILVER", shift: 1 },
+      GBPJPY: { x: ["GBPUSD", "USDJPY"] }, EURJPY: { x: ["EURUSD", "USDJPY"] }, EURGBP: { x: ["EURUSD", "GBPUSD"], div: 1 } };
+    // Kraken (forex) and Hyperliquid (indices, silver, yen): free candles, no keys
+    var KR = { "1": 1, "3": 1, "5": 5, "15": 15, "30": 30, "45": 15, "60": 60, "120": 60, "180": 60, "240": 240, "D": 1440, "W": 10080, "M": 1440, "3M": 10080, "6M": 10080, "12M": 10080 };
+    var HLI = { "1": "1m", "3": "3m", "5": "5m", "15": "15m", "30": "30m", "45": "15m", "60": "1h", "120": "2h", "180": "1h", "240": "4h", "D": "1d", "W": "1w", "M": "1M", "3M": "1M", "6M": "1M", "12M": "1M" };
+    var HLS = { "1m": 60, "3m": 180, "5m": 300, "15m": 900, "30m": 1800, "1h": 3600, "2h": 7200, "4h": 14400, "1d": 86400, "1w": 604800, "1M": 2629800 };
+    function hlPost(body) { return fetch("https://api.hyperliquid.xyz/info", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw 0; return r.json(); }); }
+    function krRows(j) { if (j.error && j.error.length) throw 0; var k = Object.keys(j.result).filter(function (x) { return x !== "last"; })[0]; return j.result[k].map(function (c) { return { time: c[0], open: +c[1], high: +c[2], low: +c[3], close: +c[4], volume: +c[6] }; }); }
+    function hlRows(a) { return (a || []).map(function (c) { return { time: Math.floor(c.t / 1000), open: +c.o, high: +c.h, low: +c.l, close: +c.c, volume: +c.v }; }); }
+    function fetchKraken(sym, before) {
+      if (before) return Promise.resolve([]); // Kraken only keeps the latest 720 candles
+      return fetch("https://api.kraken.com/0/public/OHLC?pair=" + SRC[sym].k + "&interval=" + (KR[BW.tf] || 15)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return aggregate(krRows(j)); });
+    }
+    function fetchHL(sym, before) {
+      var iv = HLI[BW.tf] || "15m", end = before ? before * 1000 - 1 : Date.now();
+      return hlPost({ type: "candleSnapshot", req: { coin: SRC[sym].h, interval: iv, startTime: end - HLS[iv] * 1000 * 1000, endTime: end } }).then(function (a) { return aggregate(hlRows(a)); });
+    }
+    function cross(sym, A, B) { var d = SRC[sym].div, m = {}; B.forEach(function (b) { m[b.time] = b; }); var out = [];
+      A.forEach(function (a) { var b = m[a.time]; if (!b) return; var o = d ? a.open / b.open : a.open * b.open, c = d ? a.close / b.close : a.close * b.close, h = d ? a.high / b.low : a.high * b.high, l = d ? a.low / b.high : a.low * b.low;
+        out.push({ time: a.time, open: o, close: c, high: Math.max(o, c, Math.min(h, Math.max(o, c) * 1.004)), low: Math.min(o, c, Math.max(l, Math.min(o, c) * 0.996)), volume: 0 }); });
+      return out; }
+    function fetchCross(sym, before) { var x = SRC[sym].x; return Promise.all([fetchBars(x[0], before), fetchBars(x[1], before)]).then(function (r) { return cross(sym, r[0], r[1]); }); }
+    // the newest 1-minute candle of a symbol, for live updates
+    function lastMin(sym) {
+      var s = SRC[sym];
+      if (s.k) return fetch("https://api.kraken.com/0/public/OHLC?pair=" + s.k + "&interval=1&since=" + (Math.floor(Date.now() / 1000) - 180)).then(function (r) { return r.json(); }).then(function (j) { var a = krRows(j); return a[a.length - 1]; });
+      if (s.h) return hlPost({ type: "candleSnapshot", req: { coin: s.h, interval: "1m", startTime: Date.now() - 180000, endTime: Date.now() } }).then(function (a) { a = hlRows(a); return a[a.length - 1]; });
+      if (s.x) return Promise.all([lastMin(s.x[0]), lastMin(s.x[1])]).then(function (r) { var a = r[0], b = r[1]; if (!a || !b) return null; var c = cross(sym, [a], [Object.assign({}, b, { time: a.time })]); return c[0]; });
+      return Promise.resolve(null);
+    }
     var BI = { "1": "1m", "3": "3m", "5": "5m", "15": "15m", "30": "30m", "60": "1h", "120": "2h", "240": "4h", "D": "1d", "W": "1w", "M": "1M" };
     var BAGG = { "45": ["15m", 3], "180": ["1h", 3], "3M": ["1M", 3], "6M": ["1M", 6], "12M": ["1M", 12] };
     var CB = { "1": [60, 1], "3": [60, 3], "5": [300, 1], "15": [900, 1], "30": [900, 2], "45": [900, 3], "60": [3600, 1], "120": [3600, 2], "180": [3600, 3], "240": [3600, 4], "D": [86400, 1], "W": [86400, 7], "M": [86400, 30], "3M": [86400, 90], "6M": [86400, 180], "12M": [86400, 365] };
@@ -1337,7 +1379,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     // ---------- DOM ----------
     var box = document.createElement("div"); box.id = "bw"; box.className = "bw"; box.hidden = true;
     box.innerHTML = '<div class="bw-top"><select id="bw-tf" aria-label="Timeframe"></select><button type="button" id="bw-ind-b" class="bw-tb">ƒx <span class="hide-s">Indicators</span></button><select id="bw-type" aria-label="Chart type"><option value="1">Candles</option><option value="9">Hollow</option><option value="8">Heikin Ashi</option><option value="0">Bars</option><option value="2">Line</option><option value="3">Area</option><option value="10">Baseline</option></select><span class="grow"></span><button type="button" class="bw-tb" id="bw-undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="bw-tb" id="bw-shot" title="Screenshot" aria-label="Save screenshot">📷</button></div>' +
-      '<div class="bw-main"><div class="bw-tools" id="bw-tools" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical"></div><div class="bw-area" id="bw-area"><div class="bw-legend" id="bw-legend"></div><svg class="bw-svg" id="bw-svg"></svg><div class="bw-cd" id="bw-cd" hidden></div><button type="button" class="bw-plus" id="bw-plus" hidden aria-label="Add alert or line at this price">+</button><div class="bw-sel" id="bw-sel" hidden></div><div class="bw-msg" id="bw-msg" hidden></div><div class="bw-apop" id="bw-apop" hidden role="dialog" aria-label="Alert"></div><button type="button" class="bw-auto" id="bw-auto" title="Auto-fit prices (double-click the price numbers also works)">A</button></div></div>' +
+      '<div class="bw-main"><div class="bw-tools" id="bw-tools" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical"></div><div class="bw-area" id="bw-area"><div class="bw-legend" id="bw-legend"></div><svg class="bw-svg" id="bw-svg"></svg><div class="bw-cd" id="bw-cd" hidden></div><button type="button" class="bw-plus" id="bw-plus" hidden aria-label="Add alert or line at this price">+</button><div class="bw-sel" id="bw-sel" hidden></div><div class="bw-fav" id="bw-fav" hidden role="toolbar" aria-label="Favorite tools"></div><div class="bw-msg" id="bw-msg" hidden></div><div class="bw-apop" id="bw-apop" hidden role="dialog" aria-label="Alert"></div><button type="button" class="bw-auto" id="bw-auto" title="Auto-fit prices (double-click the price numbers also works)">A</button></div></div>' +
       '<div class="bw-menu" id="bw-ind" hidden></div><div class="bw-menu" id="bw-ctx" hidden role="menu"></div><div class="bw-menu" id="bw-psm" hidden role="menu" aria-label="Price scale"></div>';
     $("chartbox").appendChild(box);
     var tfSel = $("bw-tf");
@@ -1345,10 +1387,46 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     TOOLS.forEach(function (t) {
       var b = document.createElement("button"); b.type = "button"; b.dataset.tool = t[0]; b.title = t[1]; b.setAttribute("aria-label", t[1]);
       b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' + t[2] + '</svg>';
-      b.addEventListener("click", function () { setTool(BW.tool === t[0] && t[0] !== "cursor" ? "cursor" : t[0]); });
+      b.addEventListener("click", function (e) { if (b._lp) { b._lp = false; return; } setTool(BW.tool === t[0] && t[0] !== "cursor" ? "cursor" : t[0]); });
+      // right-click or long-press: add to / remove from the favorites bar
+      b.addEventListener("contextmenu", function (e) { e.preventDefault(); favToggle(t[0]); });
+      var lpT = 0; b.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") return; lpT = setTimeout(function () { b._lp = true; favToggle(t[0]); if (navigator.vibrate) navigator.vibrate(15); }, 550); });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { b.addEventListener(ev, function () { clearTimeout(lpT); }); });
       $("bw-tools").appendChild(b);
     });
     var sep = document.createElement("i"); sep.className = "bw-sep"; $("bw-tools").appendChild(sep);
+    // ---------- ⭐ favorites bar: your own tool shortcuts that float on the chart and can be dragged anywhere ----------
+    var FAV = get("bwfav", ["trend", "hline", "rect", "fib", "zigzag"]), favOn = get("bwfavon", true);
+    function favRender() {
+      var bar = $("bw-fav"), pos = get("bwfavpos", null); bar.textContent = "";
+      var h = document.createElement("div"); h.className = "h"; h.title = "Drag to move · double-click to turn"; h.textContent = bar.classList.contains("v") ? "⋯" : "⋮⋮"; bar.appendChild(h);
+      FAV.forEach(function (id) { var t = TOOLS.filter(function (x) { return x[0] === id; })[0]; if (!t) return;
+        var b = document.createElement("button"); b.type = "button"; b.dataset.ftool = id; b.title = t[1]; b.setAttribute("aria-label", t[1]); b.setAttribute("aria-pressed", String(BW.tool === id));
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' + t[2] + '</svg>';
+        b.addEventListener("click", function () { setTool(BW.tool === id ? "cursor" : id); }); bar.appendChild(b); });
+      document.querySelectorAll("#bw-tools [data-tool]").forEach(function (b) { if (FAV.indexOf(b.dataset.tool) >= 0) b.dataset.fav = "1"; else delete b.dataset.fav; });
+      bar.hidden = !favOn || !FAV.length; $("bw-favb").setAttribute("aria-pressed", String(favOn && FAV.length > 0));
+      if (pos) { bar.style.left = pos[0] + "px"; bar.style.top = pos[1] + "px"; } else { bar.style.left = "60px"; bar.style.top = "48px"; }
+      favClamp();
+      var dx = 0, dy = 0, drag = false;
+      h.addEventListener("pointerdown", function (e) { drag = true; h.setPointerCapture(e.pointerId); dx = e.clientX - bar.offsetLeft; dy = e.clientY - bar.offsetTop; e.preventDefault(); });
+      h.addEventListener("pointermove", function (e) { if (!drag) return; bar.style.left = (e.clientX - dx) + "px"; bar.style.top = (e.clientY - dy) + "px"; favClamp(); });
+      h.addEventListener("pointerup", function () { if (!drag) return; drag = false; put("bwfavpos", [bar.offsetLeft, bar.offsetTop]); });
+      h.addEventListener("dblclick", function () { bar.classList.toggle("v"); put("bwfavv", bar.classList.contains("v")); favRender(); });
+    }
+    function favClamp() { var bar = $("bw-fav"), a = $("bw-area"); if (bar.hidden || !a.clientWidth) return;
+      bar.style.left = Math.max(0, Math.min(a.clientWidth - bar.offsetWidth, bar.offsetLeft)) + "px"; bar.style.top = Math.max(0, Math.min(a.clientHeight - bar.offsetHeight, bar.offsetTop)) + "px"; }
+    function favToggle(id) {
+      if (id === "cursor") return; var i = FAV.indexOf(id), name = (TOOLS.filter(function (x) { return x[0] === id; })[0] || ["", id])[1].split(" (")[0];
+      if (i >= 0) FAV.splice(i, 1); else { FAV.push(id); favOn = true; put("bwfavon", true); }
+      put("bwfav", FAV); favRender(); msg(i >= 0 ? "Removed " + name + " from favorites" : "⭐ " + name + " added to your favorites bar");
+    }
+    var fb = document.createElement("button"); fb.type = "button"; fb.id = "bw-favb"; fb.title = "Favorites bar (right-click or long-press a tool to add it)"; fb.setAttribute("aria-label", "Show or hide the favorites bar");
+    fb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    fb.addEventListener("click", function () { if (!FAV.length) { msg("Right-click (or long-press on a phone) any tool to add it to your favorites"); return; } favOn = !favOn; put("bwfavon", favOn); favRender(); });
+    $("bw-tools").appendChild(fb);
+    if (get("bwfavv", false)) $("bw-fav").classList.add("v");
+    addEventListener("resize", favClamp);
     [["magnet", "Magnet: snap to candle open/high/low/close", '<path d="M6 4v8a6 6 0 0012 0V4h-4v8a2 2 0 01-4 0V4z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M6 4h4v3H6zM14 4h4v3h-4z" fill="currentColor"/>'],
      ["eye", "Hide / show all drawings", '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" fill="currentColor"/>'],
      ["trash", "Remove all drawings on this symbol", '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" fill="none" stroke="currentColor" stroke-width="1.6"/>']].forEach(function (t) {
@@ -1360,7 +1438,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     $("bw-eye").addEventListener("click", function () { BW.hideDraw = !BW.hideDraw; this.setAttribute("aria-pressed", String(BW.hideDraw)); BW.sig = ""; });
     $("bw-trash").addEventListener("click", function () { var d = drawings(); if (!d.length) { msg("No drawings on " + BW.sym); return; } if (!confirm("Remove all " + d.length + " drawings on " + BW.sym + "?")) return; pushUndo(); saveDrawings([]); BW.sel = null; selBar(); BW.sig = ""; });
     function setTool(t) {
-      BW.tool = t; BW.draft = null; document.querySelectorAll("#bw-tools [data-tool]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tool === t)); });
+      BW.tool = t; BW.draft = null; document.querySelectorAll("#bw-fav [data-ftool]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.ftool === t)); }); document.querySelectorAll("#bw-tools [data-tool]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.tool === t)); });
       $("bw-area").classList.toggle("drawing", t !== "cursor");
       if (t !== "cursor") { BW.sel = null; selBar(); msg({ trend: "Click two points (or drag) to draw a trend line", hline: "Click a price to place a horizontal line", ray: "Click where the ray should start", vline: "Click a time to place a vertical line", rect: "Click two corners (or drag)", fib: "Click the swing start, then the swing end", long: "Click your entry price", short: "Click your entry price", text: "Click where the text should go", measure: "Click two points (or drag) to measure", zigzag: "Click each point. Double-click, tap the last point again or press Enter to finish" }[t]); }
       BW.sig = "";
@@ -1437,7 +1515,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       }
       return page(0, end - (before ? 1 : 0)).then(function () { all.sort(function (a, b) { return a.time - b.time; }); var u = []; all.forEach(function (r) { if (!u.length || u[u.length - 1].time !== r.time) u.push(r); }); return aggregate(u.filter(function (r) { return !before || r.time < before; })); });
     }
-    function fetchBars(sym, before) { return SRC[sym].b ? fetchBinance(sym, before) : fetchCoinbase(sym, before); }
+    function fetchBars(sym, before) { var s = SRC[sym]; return s.b ? fetchBinance(sym, before) : s.k ? fetchKraken(sym, before) : s.h ? fetchHL(sym, before) : s.x ? fetchCross(sym, before) : fetchCoinbase(sym, before); }
     function disp(r) { var sh = BW.shift[BW.sym] || 0; return { time: r.time, open: r.open + sh, high: r.high + sh, low: r.low + sh, close: r.close + sh, volume: r.volume }; }
     function heikin(bars) { var out = [], p = null; bars.forEach(function (b) { var c = (b.open + b.high + b.low + b.close) / 4, o = p ? (p.open + p.close) / 2 : (b.open + b.close) / 2; var h = { time: b.time, open: o, close: c, high: Math.max(b.high, o, c), low: Math.min(b.low, o, c) }; out.push(h); p = h; }); return out; }
     function seriesData() {
@@ -1476,14 +1554,14 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       if (BW.chart) { try { BW.chart.remove(); } catch (e) {} }
       BW.series = null; BW.vol = null; BW.ind = {}; BW.rsiLines = null;
       BW.chart = LightweightCharts.createChart($("bw-area"), Object.assign({ autoSize: true }, chartOpts()));
-      $("bw-area").appendChild($("bw-svg")); ["bw-legend", "bw-cd", "bw-plus", "bw-sel", "bw-msg"].forEach(function (id) { $("bw-area").appendChild($(id)); });
+      $("bw-area").appendChild($("bw-svg")); ["bw-legend", "bw-cd", "bw-plus", "bw-sel", "bw-fav", "bw-msg"].forEach(function (id) { $("bw-area").appendChild($(id)); });
       BW.chart.subscribeCrosshairMove(onCross);
       BW.chart.timeScale().subscribeVisibleLogicalRangeChange(function (r) { BW.sig = ""; if (r && r.from < 30) loadOlder(); });
     }
     function restyle() { if (!BW.chart) return; BW.chart.applyOptions(chartOpts()); makeSeries(); indicators(); $("bw-type").value = chartStyle().type || "1"; }
 
     function show(sym, tf) {
-      box.hidden = false; tfSel.value = tf; $("bw-type").value = chartStyle().type || "1";
+      box.hidden = false; setTimeout(favClamp, 50); tfSel.value = tf; $("bw-type").value = chartStyle().type || "1";
       if (BW.chart && BW.sym === sym && BW.tf === tf) { restyle(); return; }
       var gen = ++BW.gen; BW.sym = sym; BW.tf = tf; BW.bars = []; BW.raw = []; BW.noMore = false; BW.sel = null; BW.undo = []; selBar(); stopLive(); build();
       $("bw-legend").innerHTML = '<b>' + sym + '</b> <span class="bw-l2">' + (TFL[tf] || tf) + ' · loading…</span>';
@@ -1536,6 +1614,11 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
           BW.ws.onclose = function () { if (gen === BW.gen) setTimeout(open, 3000); };
         };
         open();
+      } else if (!s.c) {
+        BW.poll = setInterval(function () {
+          if (gen !== BW.gen || document.hidden) return;
+          lastMin(BW.sym).then(function (k) { if (gen !== BW.gen || !k) return; applyTick(k.time, k.open, k.high, k.low, k.close, k.volume || 0, k.time); }).catch(function () {});
+        }, 4000);
       } else {
         var g = (CB[BW.tf] || [900])[0];
         BW.poll = setInterval(function () {
@@ -1865,6 +1948,8 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     }
     requestAnimationFrame(render);
     setTool("cursor");
+    favRender();
+    ["pointerdown", "mousedown", "touchstart", "click", "dblclick", "contextmenu", "wheel"].forEach(function (ev) { $("bw-fav").addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
     $("bw-auto").addEventListener("click", function () { if (!BW.chart) return; BW.chart.priceScale("right").applyOptions({ autoScale: true }); BW.sig = ""; });
     setInterval(function () { if (!BW.chart || box.hidden) return; var off = BW.chart.priceScale("right").options().autoScale === false; var a = $("bw-auto"); a.setAttribute("aria-pressed", String(!off)); a.style.right = (BW.chart.priceScale("right").width() + 4) + "px"; a.style.bottom = (BW.chart.timeScale().height() + 4) + "px"; }, 300);
 
