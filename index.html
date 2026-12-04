@@ -198,6 +198,10 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
 .bw-sel .bw-sw{min-width:18px;width:18px;height:18px;border-radius:50%;border:2px solid transparent}.bw-sel .bw-sw[aria-pressed="true"]{border-color:#fff}
 .bw-msg{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:6;background:rgba(30,34,45,.95);border:1px solid var(--line);color:#d1d4dc;font:500 .8rem var(--font);padding:7px 12px;border-radius:7px;pointer-events:none;white-space:nowrap;animation:bwpop .18s cubic-bezier(.16,1,.3,1)}
 .bw-menu{position:fixed;z-index:60;background:#1e222d;border:1px solid var(--line);border-radius:8px;box-shadow:0 12px 32px rgba(0,0,0,.55);padding:6px;min-width:230px}
+#bw-favm{display:grid;gap:1px;max-height:min(520px,calc(100vh - 120px));overflow-y:auto;min-width:250px}#bw-favm b{font:700 .8rem var(--font);padding:4px 8px 2px;color:#fff}#bw-favm small{display:block;padding:0 8px 6px;color:var(--muted);font:500 .72rem var(--font)}
+#bw-favm .r{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:6px;background:transparent;color:#d1d4dc;font:500 .84rem var(--font);text-align:left;cursor:pointer}#bw-favm .r:hover{background:rgba(255,255,255,.06)}
+#bw-favm .r svg{flex:none;color:#b2b5be}#bw-favm .r span{flex:1}#bw-favm .r i{font-style:normal;font-size:1.05rem;color:#4b5263}#bw-favm .r[aria-checked="true"] i{color:#f5c86b}
+#bw-favm .ft{display:flex;gap:6px;padding:6px 4px 2px;border-top:1px solid var(--line);margin-top:4px}#bw-favm .ft button{flex:1;padding:7px;border:1px solid var(--line);border-radius:6px;background:transparent;color:#d1d4dc;font:600 .78rem var(--font);cursor:pointer}
 #bw-ind{top:96px;left:70px;display:grid;gap:2px}#bw-ind b{font:700 .8rem var(--font);padding:4px 8px 6px;color:var(--muted)}
 .bw-chk{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:5px;cursor:pointer;font:500 .85rem var(--font)}.bw-chk:hover{background:rgba(255,255,255,.06)}.bw-chk span{padding-left:7px}
 #bw-ctx button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:0;color:#d1d4dc;padding:8px 10px;border-radius:5px;font:500 .85rem var(--font);cursor:pointer}
@@ -1380,7 +1384,7 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
     var box = document.createElement("div"); box.id = "bw"; box.className = "bw"; box.hidden = true;
     box.innerHTML = '<div class="bw-top"><select id="bw-tf" aria-label="Timeframe"></select><button type="button" id="bw-ind-b" class="bw-tb">ƒx <span class="hide-s">Indicators</span></button><select id="bw-type" aria-label="Chart type"><option value="1">Candles</option><option value="9">Hollow</option><option value="8">Heikin Ashi</option><option value="0">Bars</option><option value="2">Line</option><option value="3">Area</option><option value="10">Baseline</option></select><span class="grow"></span><button type="button" class="bw-tb" id="bw-undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="bw-tb" id="bw-shot" title="Screenshot" aria-label="Save screenshot">📷</button></div>' +
       '<div class="bw-main"><div class="bw-tools" id="bw-tools" role="toolbar" aria-label="Drawing tools" aria-orientation="vertical"></div><div class="bw-area" id="bw-area"><div class="bw-legend" id="bw-legend"></div><svg class="bw-svg" id="bw-svg"></svg><div class="bw-cd" id="bw-cd" hidden></div><button type="button" class="bw-plus" id="bw-plus" hidden aria-label="Add alert or line at this price">+</button><div class="bw-sel" id="bw-sel" hidden></div><div class="bw-fav" id="bw-fav" hidden role="toolbar" aria-label="Favorite tools"></div><div class="bw-msg" id="bw-msg" hidden></div><div class="bw-apop" id="bw-apop" hidden role="dialog" aria-label="Alert"></div><button type="button" class="bw-auto" id="bw-auto" title="Auto-fit prices (double-click the price numbers also works)">A</button></div></div>' +
-      '<div class="bw-menu" id="bw-ind" hidden></div><div class="bw-menu" id="bw-ctx" hidden role="menu"></div><div class="bw-menu" id="bw-psm" hidden role="menu" aria-label="Price scale"></div>';
+      '<div class="bw-menu" id="bw-ind" hidden></div><div class="bw-menu" id="bw-favm" hidden role="menu" aria-label="Choose favorite tools"></div><div class="bw-menu" id="bw-ctx" hidden role="menu"></div><div class="bw-menu" id="bw-psm" hidden role="menu" aria-label="Price scale"></div>';
     $("chartbox").appendChild(box);
     var tfSel = $("bw-tf");
     TFS.forEach(function (f) { var o = document.createElement("option"); o.value = f[1]; o.textContent = f[0]; tfSel.appendChild(o); });
@@ -1421,9 +1425,29 @@ input,select,textarea{background:#030405;border:1px solid var(--line);border-rad
       if (i >= 0) FAV.splice(i, 1); else { FAV.push(id); favOn = true; put("bwfavon", true); }
       put("bwfav", FAV); favRender(); msg(i >= 0 ? "Removed " + name + " from favorites" : "⭐ " + name + " added to your favorites bar");
     }
-    var fb = document.createElement("button"); fb.type = "button"; fb.id = "bw-favb"; fb.title = "Favorites bar (right-click or long-press a tool to add it)"; fb.setAttribute("aria-label", "Show or hide the favorites bar");
+    var fb = document.createElement("button"); fb.type = "button"; fb.id = "bw-favb"; fb.title = "My favorites: choose which tools go in your bar"; fb.setAttribute("aria-label", "Choose favorite tools");
     fb.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-    fb.addEventListener("click", function () { if (!FAV.length) { msg("Right-click (or long-press on a phone) any tool to add it to your favorites"); return; } favOn = !favOn; put("bwfavon", favOn); favRender(); });
+    // ★ opens a list of ALL tools: tap a row to put it in (or take it out of) your favorites bar
+    function favMenu() {
+      var m = $("bw-favm"); m.textContent = "";
+      m.insertAdjacentHTML("beforeend", "<b>⭐ My favorites</b><small>Tap a tool to add it to your bar or remove it. Drag the bar by ⋮⋮.</small>");
+      TOOLS.forEach(function (t) { if (t[0] === "cursor") return; var on = FAV.indexOf(t[0]) >= 0;
+        var r = document.createElement("button"); r.type = "button"; r.className = "r"; r.setAttribute("role", "menuitemcheckbox"); r.setAttribute("aria-checked", String(on));
+        r.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' + t[2] + '</svg><span></span><i>' + (on ? "★" : "☆") + "</i>"; r.querySelector("span").textContent = t[1].split(" (")[0];
+        r.addEventListener("click", function (e) { e.stopPropagation(); var i = FAV.indexOf(t[0]); if (i >= 0) FAV.splice(i, 1); else { FAV.push(t[0]); favOn = true; put("bwfavon", true); } put("bwfav", FAV); favRender(); favMenu(); });
+        m.appendChild(r); });
+      var ft = document.createElement("div"); ft.className = "ft";
+      ft.innerHTML = '<button type="button" data-a="show"></button><button type="button" data-a="clear">Clear all</button>';
+      ft.querySelector('[data-a="show"]').textContent = favOn ? "Hide bar" : "Show bar";
+      ft.addEventListener("click", function (e) { e.stopPropagation(); var a = e.target.closest("button"); if (!a) return;
+        if (a.dataset.a === "show") { favOn = !favOn; put("bwfavon", favOn); } else { FAV.length = 0; put("bwfav", FAV); }
+        favRender(); favMenu(); });
+      m.appendChild(ft);
+      var rc = $("bw-favb").getBoundingClientRect(); m.style.left = (rc.right + 6) + "px"; m.hidden = false;
+      m.style.top = Math.max(8, Math.min(innerHeight - m.offsetHeight - 8, rc.top - 40)) + "px";
+    }
+    fb.addEventListener("click", function (e) { e.stopPropagation(); if ($("bw-favm").hidden) favMenu(); else $("bw-favm").hidden = true; });
+    document.addEventListener("click", function (e) { if (!e.target.closest("#bw-favm") && !e.target.closest("#bw-favb")) $("bw-favm").hidden = true; });
     $("bw-tools").appendChild(fb);
     if (get("bwfavv", false)) $("bw-fav").classList.add("v");
     addEventListener("resize", favClamp);
